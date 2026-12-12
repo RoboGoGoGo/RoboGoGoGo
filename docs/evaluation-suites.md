@@ -145,6 +145,26 @@ declared adapter and the scope of native checks.
 [0.13 validation](validation/workbench-0.13.json) records executed native trials,
 software tests and browser checks.
 
+## Find regressions by seed
+
+Choose **Save evaluation results** for a suite containing both versions. From
+the installed workbench environment, substitute your two policy IDs in order.
+
+```sh
+python -m robogogogo.workbench.reliability evaluation.json baseline candidate > comparison.json
+```
+
+Each environment lists seeds that regressed, improved, failed twice or passed
+twice. Missing trials, execution errors and mismatched recorded conditions
+remain unresolved. Use the job IDs to open the two recordings in Runs. Review
+regressions even when an equal number of other cases improved. Check coverage
+and workflow status before drawing a conclusion.
+
+Matching a seed does not prove identical reset states. Verify the initial
+observations and controller contracts, especially when an environment lacks
+state fingerprints. Results use the native task checker. Evaluate custom
+language instructions separately.
+
 ## Retest a checkpoint from curated data
 
 **Datasets → Test updated checkpoint** opens policy import with the selection's

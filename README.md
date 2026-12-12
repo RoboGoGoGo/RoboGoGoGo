@@ -4,6 +4,11 @@ A visual workbench for **running robot policies in native simulation and inspect
 what happened**. Choose an environment, run compatible controls or a checkpoint,
 and keep synchronized camera, state, action and outcome recordings.
 
+**Comparing a policy update?** Run both versions on the same environments and
+reset seeds. The [evaluation guide](docs/evaluation-suites.md) shows how to
+export results and identify cases where a previously successful attempt failed,
+even if the overall score stayed flat.
+
 RoboGoGoGo supplies the execution and evidence layer for research into robot RSI
 and general intelligence across tasks, environments and robot bodies. Those are
 research goals; a larger simulator catalog does not establish generalization or
