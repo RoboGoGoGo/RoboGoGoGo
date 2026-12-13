@@ -6,7 +6,13 @@ from dataclasses import replace
 
 import gymnasium as gym
 import numpy as np
-from robogogogo_sdk.online import PROFILE, RUNTIME, environment_contract, fingerprint
+from robogogogo_sdk.online import (
+    PROFILE,
+    RUNTIME,
+    environment_contract,
+    fingerprint,
+    supported_environment,
+)
 
 from .backends import make_environment
 from .contracts import TaskConfig
@@ -14,7 +20,7 @@ from .contracts import TaskConfig
 
 def training_config(value):
     config = TaskConfig.from_dict(value)
-    if config.backend not in {"robosuite", "gym-robotics"}:
+    if not supported_environment(config.to_dict()):
         raise ValueError("Online training requires a supported native manipulation backend")
     if config.backend == "gym-robotics" and config.task.startswith(("AntMaze_", "PointMaze_")):
         raise ValueError("Choose a robot manipulation task")
@@ -102,21 +108,26 @@ class OnlineEnvironment(gym.Env):
             "task_config": self.config.to_dict(),
             "observation_kind": "goal" if self.goal else "state",
             "goal_shapes": self.goal_shapes,
-            "runtime_versions": RUNTIME,
+            "runtime_versions": {
+                k: v
+                for k, v in RUNTIME.items()
+                if self.config.backend != "car"
+                or k in {"torch", "stable-baselines3", "gymnasium", "numpy"}
+            },
             "termination": (
                 "first native success or native/declared horizon"
-                if self.config.backend == "robosuite"
+                if self.config.backend in {"robosuite", "car"}
                 else "native terminated/truncated flags or declared horizon; success alone does not end a goal episode"
             ),
             "reward": {
-                "source": "native simulator",
+                "source": "planar car task" if self.config.backend == "car" else "native simulator",
                 "shaped": (
                     bool(self.config.kwargs.get("reward_shaping", False))
                     if self.config.backend == "robosuite"
                     else None
                 ),
             },
-            "uses_privileged_simulator_state": True,
+            "uses_privileged_simulator_state": self.config.backend != "car",
         }
 
     def _observation(self, observation):

@@ -55,6 +55,15 @@ def training_request(environment, **options):
     return value
 
 
+def supported_environment(environment):
+    """Known native learning boundaries, including the first car task."""
+    return isinstance(environment, dict) and (
+        environment.get("backend") in {"robosuite", "gym-robotics"}
+        or environment.get("backend") == "car"
+        and environment.get("task") == "ApproachRedObject"
+    )
+
+
 def validate_request(value):
     if (
         not isinstance(value, dict)
@@ -113,9 +122,9 @@ def validate_request(value):
     }:
         raise ValueError("Invalid online normalization, HER or device setting")
     env = value.get("environment")
-    if not isinstance(env, dict) or env.get("backend") not in {"robosuite", "gym-robotics"}:
+    if not supported_environment(env):
         raise ValueError(
-            "Online SAC currently supports robosuite and Gymnasium-Robotics manipulation"
+            "Online SAC supports native robosuite, Gymnasium-Robotics and the car task"
         )
     if "physics" in env.get("kwargs", {}):
         from .physics import settings
@@ -123,7 +132,7 @@ def validate_request(value):
         settings(env["kwargs"]["physics"])
         if env["backend"] != "robosuite" or not env.get("task", "").startswith("PickPlace"):
             raise ValueError("The physical contact profile currently requires native PickPlace")
-    if env.get("backend") == "robosuite" and value["her"]:
+    if env.get("backend") != "gym-robotics" and value["her"]:
         raise ValueError("HER requires a native GoalEnv with reward recomputation")
     if value["her"] and value["normalize"]:
         raise ValueError("HER currently uses unnormalized native goals; disable normalization")
@@ -171,15 +180,20 @@ def validate_definition(value):
     if value.get("schema") != "robogogogo-online-environment-v1" or value.get("profile") != PROFILE:
         raise ValueError("Unsupported online environment binding")
     spec = value.get("environment_spec", {})
-    if spec.get("config", {}).get("backend") not in {"robosuite", "gym-robotics"} or not spec.get(
-        "state_names"
-    ):
+    if not supported_environment(spec.get("config", {})) or not spec.get("state_names"):
         raise ValueError("Online release needs its complete native environment specification")
     if value.get("contract_sha256") != fingerprint(environment_contract(spec)):
         raise ValueError("Online observation/action contract changed")
     if fingerprint(value.get("task_config")) != fingerprint(spec["config"]):
         raise ValueError("Online task configuration differs from its environment specification")
-    if value.get("runtime_versions") != RUNTIME:
+    car_runtime = {
+        k: v
+        for k, v in RUNTIME.items()
+        if k in {"torch", "stable-baselines3", "gymnasium", "numpy"}
+    }
+    if value.get("runtime_versions") != RUNTIME and not (
+        spec["config"]["backend"] == "car" and value.get("runtime_versions") == car_runtime
+    ):
         raise ValueError("Unsupported online native runtime versions")
     if value.get("observation_kind") not in {"state", "goal"}:
         raise ValueError("Unsupported SAC observation structure")

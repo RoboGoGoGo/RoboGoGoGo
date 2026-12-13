@@ -4,6 +4,7 @@ import re
 from importlib import import_module, metadata, util
 
 BUILTINS = {
+    "car": ("numpy", "robogogogo.workbench.car", "CarEnvironment"),
     "playground": (
         "mujoco_playground",
         "robogogogo.workbench.playground_backend",

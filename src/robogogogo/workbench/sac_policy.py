@@ -117,10 +117,10 @@ class SACActor:
             "release_sha256": release_sha256,
             "execution_profile": self.definition["profile"],
             "uses_instruction": False,
-            "uses_privileged_state": True,
+            "uses_privileged_state": self.definition.get("uses_privileged_simulator_state", True),
             "state_policy": True,
             "uses_rgb": False,
-            "runtime_versions": RUNTIME,
+            "runtime_versions": self.definition["runtime_versions"],
         }
 
     def validate_environment(self, spec):
