@@ -1,8 +1,17 @@
 # RoboGoGoGo
 
-A visual workbench for **running robot policies in native simulation and inspecting
-what happened**. Choose an environment, run compatible controls or a checkpoint,
-and keep synchronized camera, state, action and outcome recordings.
+**Teach a robot car to approach an object: define the task, train with RoboPolicy,
+and test the saved policy in RoboGoGoGo.** The first task is one two-wheel car
+approaching a red marker and stopping in front of it. The same measured inputs
+and velocity commands form the physical-car interface; hardware trials remain pending.
+
+Run `./robogogogo` and open **http://127.0.0.1:8765/**. The car page lets you
+choose a stopping distance, start CPU learning, test a fresh starting position,
+replay its camera and trajectory, and download the policy and recording.
+[Car workflow and hardware boundary](docs/car-approach.md).
+
+The advanced workbench continues to run robot policies in native simulation
+and preserve synchronized camera, state, action and outcome recordings.
 
 **Comparing a policy update?** Run both versions on the same environments and
 reset seeds. The [evaluation guide](docs/evaluation-suites.md) shows how to
@@ -33,7 +42,8 @@ This README describes the current source checkout. The **v0.20.0 release tag
 predates the native simulator expansion**; use the checkout for these additions.
 Keep the Git revision with experiments that must be reproduced.
 
-The launcher opens **Start**, with one recommended live robot run. Existing
+The launcher opens the **car learning loop**. The following advanced workflows
+remain available through **Advanced workbench**. Existing
 workbench, draft and run links keep their saved configuration.
 
 1. **Start → Run Panda pushing** launches a paired pretrained policy, robot and

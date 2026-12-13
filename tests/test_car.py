@@ -119,3 +119,43 @@ def test_online_boundary_is_sensor_only():
         assert env.step(np.array([0.1, 0]))[0].shape == (3,)
     finally:
         env.close()
+
+
+def test_hardware_bridge_stops_for_sensor_faults_and_preserves_units():
+    from robogogogo.workbench.car_hardware import CarController
+
+    class Policy:
+        def predict(self, state):
+            assert state[0] == 1
+            return [0.2, 0.1]
+
+    class Motor:
+        def __init__(self):
+            self.commands = []
+
+        def stop(self):
+            self.commands.append((0, 0))
+
+        def set_velocity(self, v, w):
+            self.commands.append((v, w))
+
+    env = CarEnvironment(task_config())
+    rgb = env.reset(3).images["front"]
+    motor = Motor()
+    controller = CarController(Policy(), motor)
+    assert motor.commands[-1] == (0, 0)
+    result = controller.tick(rgb, captured_at=10.0, now=10.1, obstacle_distance=1.0)
+    assert motor.commands[-1] == (0.2, 0.1)
+    assert result["command_ttl_ms"] == 250
+    assert result["left_wheel_rad_s"] < result["right_wheel_rad_s"]
+    for captured, now, distance in [
+        (10.0, 10.1, 1.0),
+        (11.0, 12.0, 1.0),
+        (13.0, 13.0, 0.1),
+        (14.0, 14.0, None),
+    ]:
+        result = controller.tick(rgb, captured_at=captured, now=now, obstacle_distance=distance)
+        assert result["stopped"] and motor.commands[-1] == (0, 0)
+    result = controller.tick(np.zeros_like(rgb), captured_at=15.0, now=15.0, obstacle_distance=1.0)
+    assert result["reason"] == "target_lost" and motor.commands[-1] == (0, 0)
+    env.close()

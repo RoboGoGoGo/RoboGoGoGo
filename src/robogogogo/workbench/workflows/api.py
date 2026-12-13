@@ -951,9 +951,11 @@ def create_app(*, workspace, checkout=None, static=None):
             for key in ("job", "template", "preset", "draft", "policy", "package")
         ):
             return RedirectResponse("/workbench/?" + request.url.query)
-        if static and (Path(static) / "index.html").is_file():
-            return FileResponse(Path(static) / "index.html")
-        return RedirectResponse("/workbench/")
+        return RedirectResponse("/car/")
+
+    from .car import install as install_car
+
+    install_car(app, workspace, online_training)
 
     if static and Path(static).is_dir():
         app.mount("/", StaticFiles(directory=static, html=True), name="frontend")

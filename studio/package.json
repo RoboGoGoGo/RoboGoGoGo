@@ -13,6 +13,7 @@
     "node": ">=22.6.0"
   },
   "scripts": {
+    "test:car": "node tests/car.browser.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "npm run notices:check && next build --webpack && node scripts/package-static.mjs",

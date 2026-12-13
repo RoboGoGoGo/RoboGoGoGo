@@ -10,9 +10,10 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "src/robogogogo/_vendor/tdmpc2/LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@54e5fa75316f2169ed3e5dea4cf624a28dbd239a#subdirectory=packages/robogogogo-sdk"]
+dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@fdb4df18319c23e00d39438b8c8164bdf9292d25#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
+car-learning = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "numpy==1.26.4", "safetensors>=0.5,<1"]
 model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]
 online-rl = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
 robomimic = ["robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "setuptools>=77,<81", "safetensors>=0.5,<1"]

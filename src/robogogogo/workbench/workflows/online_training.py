@@ -23,7 +23,7 @@ ACTIVE = {"queued", "setting_up", "running", "cancelling", "exporting"}
 # Published producer revision for standalone installations. Source workspaces
 # use their matching sibling checkout directly.
 ROBOPOLICY_SOURCE = (
-    "git+https://github.com/RoboGoGoGo/RoboPolicy.git@cc94ab3d5b667b7bd1ce5f82415340eba178ecdc"
+    "git+https://github.com/RoboGoGoGo/RoboPolicy.git@7de3b824ff731dd3b730c9411e3e2d631e1b1bbe"
 )
 
 
@@ -362,7 +362,14 @@ class OnlineTrainingManager:
                 "Preparing the separate online-RL runtime; existing simulator/model environments are preserved",
             )
             algorithm = self.values[identity]["request"]["algorithm"]
-            profile = "online-model-based" if algorithm == "tdmpc2" else "online-rl"
+            car = self.values[identity]["request"]["environment"]["backend"] == "car"
+            profile = (
+                "car-learning"
+                if car
+                else "online-model-based"
+                if algorithm == "tdmpc2"
+                else "online-rl"
+            )
             runtime = runtime_directory(self.workspace, profile)
             python = runtime / "bin/python"
             environment = {
@@ -403,7 +410,9 @@ class OnlineTrainingManager:
                     "install",
                     "--python",
                     str(python),
-                    f"robopolicy[{'model-based' if algorithm == 'tdmpc2' else 'online'}] @ {source}",
+                    f"robopolicy @ {source}"
+                    if car
+                    else f"robopolicy[{'model-based' if algorithm == 'tdmpc2' else 'online'}] @ {source}",
                     *(
                         ["--reinstall-package", "robopolicy"]
                         if source.startswith("file://")
@@ -435,11 +444,28 @@ class OnlineTrainingManager:
                 raise RuntimeError(
                     "Learner did not complete; inspect the retained checkpoint and log"
                 )
-            self._phase(
-                identity,
-                "exporting",
-                "Preparing the exact trained actor, native environment binding and independent evaluation",
-            )
+            self._phase(identity, "exporting", "Preparing the trained actor and evaluation")
+            if car:
+                self._command(
+                    identity,
+                    [
+                        str(python),
+                        "-m",
+                        "robopolicy.car",
+                        "export",
+                        "--artifact",
+                        str(folder / "work"),
+                        "--output",
+                        str(folder / "car-policy.json"),
+                    ],
+                    environment,
+                )
+                self._phase(
+                    identity,
+                    "completed",
+                    "Car policy ready. Test it from a fresh starting position.",
+                )
+                return
             release = self.workspace / "models/local" / f"online-{identity}" / "0.1.0"
             self._command(
                 identity,
@@ -483,6 +509,8 @@ class OnlineTrainingManager:
 
     def workflow(self, identity):
         run = self.get(identity, evidence=True)
+        if run["request"]["environment"]["backend"] == "car":
+            raise ValueError("Open /car/ to test or download this car policy")
         if run["status"] != "completed":
             if run["status"] in ACTIVE or run.get("checkpoint_steps") is None:
                 raise ValueError(
