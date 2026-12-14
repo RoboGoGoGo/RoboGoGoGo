@@ -57,6 +57,14 @@ function download(value: unknown, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function DatasetsPage() {
+  const panda = useResource<{
+    dataset: {
+      episodes: number;
+      tasks: number;
+      files_present: boolean;
+      directory: string | null;
+    };
+  }>("/panda-training");
   const runs = useResource<Job[]>("/jobs");
   const selections = useResource<Selection[]>("/selections");
   const imported = useResource<ImportedDataset[]>("/datasets");
@@ -176,13 +184,35 @@ export default function DatasetsPage() {
     <main className={styles.page}>
       <section className={styles.intro}>
         <span className={styles.eyebrow}>DATASETS</span>
-        <h1>Turn useful episodes into the next policy test.</h1>
+        <h1>Panda training data and recordings.</h1>
         <p>
           Select recordings across runs, add quality notes and export an aligned
           local LeRobot dataset. Success, failure and unknown outcomes remain
           visible. Train using your preferred tools, then import the updated
           checkpoint with the same contract and compare fresh runs.
         </p>
+      </section>
+      <section className={styles.section} aria-label="Selected Panda dataset">
+        <h2>LIBERO demonstrations</h2>
+        {panda.loading && <p role="status">Checking the selected dataset…</p>}
+        {panda.error && <p role="alert">{panda.error}</p>}
+        {panda.data && (
+          <>
+            <p>
+              {panda.data.dataset.episodes.toLocaleString()} demonstrations
+              across {panda.data.dataset.tasks} Panda tasks, with two camera
+              views, robot state, instructions and actions.
+            </p>
+            <p>
+              {panda.data.dataset.files_present
+                ? "Local dataset files are present."
+                : "The training setup includes the pinned download command."}
+            </p>
+            <a className={styles.primary} href="/train/">
+              Use for Panda fine-tuning
+            </a>
+          </>
+        )}
       </section>
       {(error || runs.error || selections.error) && (
         <p role="alert">{error || runs.error || selections.error}</p>

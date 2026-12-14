@@ -127,5 +127,5 @@ already running workbench. Both paths preserve explicit seeds, goals, budgets
 and graph parameters. They do not create new benchmark evidence from replaying
 bundled demonstrations.
 
-[0.12 integration validation](validation/workbench-0.12.json) records the native,
+0.12 integration validation records the native,
 browser, headless and dataset checks. These checks validate software integration.

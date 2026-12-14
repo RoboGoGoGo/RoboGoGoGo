@@ -230,6 +230,6 @@ def test_source_update_requires_restart_before_installing_new_workflows(tmp_path
         monkeypatch.setattr(builtins, "model_recipes", original)
         response = client.get("/api/workbench/catalog")
         assert response.status_code == 200
-        assert {"sb3-panda-push", "sb3-panda-pick-place"} <= {
+        assert {"pi05-libero", "smolvla-libero"} <= {
             model["id"] for model in response.json()["models"]
         }

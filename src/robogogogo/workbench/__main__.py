@@ -40,6 +40,11 @@ def main(argv=None):
     run.add_argument("--output", type=Path, required=True)
     run.add_argument("--max-steps", type=int)
     run.add_argument(
+        "--application",
+        action="store_true",
+        help="Keep the scene and policy alive for instruction commands",
+    )
+    run.add_argument(
         "--instruction", help="Goal sent to the policy; native task success checks remain unchanged"
     )
     run.add_argument(
@@ -178,19 +183,34 @@ def main(argv=None):
             from .runner import run_suite
 
             configs = [TaskConfig.from_dict(json.loads(path.read_text())) for path in args.config]
-            result = run_suite(
-                configs,
-                args.seed or [0],
-                args.output,
-                policy=args.policy,
-                policy_command=args.policy_command,
-                policy_timeout=args.policy_timeout,
-                record=args.record,
-                max_steps=args.max_steps,
-                live_output=args.live_output,
-                policy_instruction=args.instruction,
-                plan=json.loads(args.plan.read_text()) if args.plan else None,
-            )
+            if args.application:
+                from .application import run_application
+
+                if len(configs) != 1 or len(args.seed or [0]) != 1 or not args.policy_command:
+                    raise ValueError(
+                        "Robot applications require one scene, one seed and a learned policy process"
+                    )
+                result = run_application(
+                    configs[0],
+                    args.output,
+                    policy_command=args.policy_command,
+                    seed=(args.seed or [0])[0],
+                    policy_timeout=args.policy_timeout,
+                )
+            else:
+                result = run_suite(
+                    configs,
+                    args.seed or [0],
+                    args.output,
+                    policy=args.policy,
+                    policy_command=args.policy_command,
+                    policy_timeout=args.policy_timeout,
+                    record=args.record,
+                    max_steps=args.max_steps,
+                    live_output=args.live_output,
+                    policy_instruction=args.instruction,
+                    plan=json.loads(args.plan.read_text()) if args.plan else None,
+                )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if result["errors"] else 0
         elif args.command == "harness-run":

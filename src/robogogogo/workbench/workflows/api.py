@@ -25,7 +25,10 @@ def create_app(*, workspace, checkout=None, static=None):
         from ...packages.builtins import entries
         from .. import runtime_status
 
-        return (("runtime_profiles", sha256(Path(runtime_status.__file__))),) + tuple(
+        return (
+            ("runtime_profiles", sha256(Path(runtime_status.__file__))),
+            ("active_profile", sha256(Path(__file__).with_name("panda-libero.json"))),
+        ) + tuple(
             (manifest["id"], sha256(Path(str(folder)) / "package.json"))
             for folder, manifest in entries()
         )
@@ -37,12 +40,9 @@ def create_app(*, workspace, checkout=None, static=None):
         app.state.jobs = JobManager(workspace, checkout=checkout)
         app.state.evaluations = EvaluationManager(app.state.jobs)
         app.state.online_training = None
-        app.state.car_applications = None
         try:
             yield
         finally:
-            if app.state.car_applications is not None:
-                app.state.car_applications.close()
             if app.state.online_training is not None:
                 app.state.online_training.close()
             app.state.evaluations.close()
@@ -346,7 +346,7 @@ def create_app(*, workspace, checkout=None, static=None):
         return simulator_catalog(Path(workspace).resolve().parent, checkout)
 
     @app.get("/api/workbench/catalog")
-    def catalog():
+    def catalog(include_archived: bool = False):
         # Catalog assembly reads and validates files. Run it in FastAPI's
         # thread pool so it cannot block health checks or job control.
         import json
@@ -372,8 +372,26 @@ def create_app(*, workspace, checkout=None, static=None):
                 "Your workspace and recordings are preserved.",
             )
         package_presets, package_templates = package_catalog(package_store())
+        from .focus import active_config
+        from .focus import catalog as focused_catalog
+
+        focus, selected_presets, selected_templates, selected_models = focused_catalog(
+            templates(), RECIPES
+        )
+        if include_archived:
+            selected_presets, selected_templates, selected_models = presets(), templates(), RECIPES
+        else:
+            package_presets = [p for p in package_presets if active_config(p["config"])]
+            package_templates = [
+                t for t in package_templates
+                if all(
+                    active_config(node["parameters"].get("config", {}))
+                    for node in t["graph"]["nodes"] if node["type"] == "task"
+                )
+            ]
 
         return dict(
+            focus=focus,
             nodes=NODES,
             presets=[
                 {
@@ -382,15 +400,27 @@ def create_app(*, workspace, checkout=None, static=None):
                         TaskConfig.from_dict(preset["config"])
                     ),
                 }
-                for preset in [*presets(), *package_presets]
+                for preset in [*selected_presets, *package_presets]
             ],
-            templates=[*templates(), *package_templates],
+            templates=[*selected_templates, *package_templates],
             workspace=str(Path(workspace).resolve().parent),
-            models=RECIPES,
+            models=selected_models,
             runtime_profiles=RUNTIME_PROFILES,
-            assets=json.loads(files(__package__).joinpath("scene-assets.json").read_text()),
-            ycb_objects=json.loads(files(__package__).joinpath("ycb-objects.json").read_text()),
+            assets=[
+                asset for asset in json.loads(files(__package__).joinpath("scene-assets.json").read_text())
+                if include_archived or "libero" in asset["backends"]
+            ],
+            ycb_objects=(
+                json.loads(files(__package__).joinpath("ycb-objects.json").read_text())
+                if include_archived else []
+            ),
         )
+
+    @app.get("/api/workbench/panda-training")
+    def panda_training():
+        from .panda_training import guide
+
+        return guide(checkout)
 
     @app.post("/api/workbench/recommendations")
     async def environment_templates(request: Request):
@@ -533,8 +563,14 @@ def create_app(*, workspace, checkout=None, static=None):
         return TrainedPolicies(Path(workspace).resolve().parent, checkout=manager(request).checkout)
 
     @app.get("/api/workbench/trained-policies")
-    def local_trained_policies(request: Request):
-        return trained_policies(request).list()
+    def local_trained_policies(request: Request, include_archived: bool = False):
+        value = trained_policies(request).list()
+        if not include_archived:
+            value["models"] = [
+                model for model in value["models"]
+                if model["robots"] == ["Panda"] and model["task"].lower().startswith("libero")
+            ]
+        return value
 
     @app.post("/api/workbench/trained-policies/{identity}/open")
     def open_trained_policy(identity: str, request: Request):
@@ -954,11 +990,20 @@ def create_app(*, workspace, checkout=None, static=None):
             for key in ("job", "template", "preset", "draft", "policy", "package")
         ):
             return RedirectResponse("/workbench/?" + request.url.query)
-        return RedirectResponse("/car/")
+        if static and (Path(static) / "index.html").is_file():
+            return FileResponse(Path(static) / "index.html")
+        return JSONResponse(
+            {"detail": "Launch ./robogogogo to load the bundled workbench."},
+            status_code=503,
+        )
 
-    from .car import install as install_car
+    from .robot import install as install_robot
 
-    install_car(app, workspace, online_training)
+    install_robot(app, manager)
+
+    @app.get("/car/", include_in_schema=False)
+    def retired_car():
+        return RedirectResponse("/")
 
     if static and Path(static).is_dir():
         app.mount("/", StaticFiles(directory=static, html=True), name="frontend")

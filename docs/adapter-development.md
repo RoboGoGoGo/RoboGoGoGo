@@ -11,7 +11,7 @@ adapters in native workflow execution, a read-only integration inventory, and a
 local conformance checker. Existing policy recipes retain their pinned native
 runtimes and observation/action checks.
 
-The [local validation record](validation/environment-plugins-v1.json) covers a
+The local validation record covers a
 built external adapter wheel, native child-process execution, recording and the
 bundled browser UI. Use the current source checkout for this milestone; the
 existing v0.20.0 release tag predates the integration commands.

@@ -158,7 +158,7 @@ dependency; otherwise transfer it separately. Runtime adapters, installed Python
 environments, credentials and workspace caches are not bundled. A bundle is a
 transport envelope for existing package kinds, not another executable adapter.
 
-[Recorded integration](validation/bundles-0.4.json) transferred the four-component
+Recorded integration transferred the four-component
 example into another workspace with its exact lock, then executed 50 native
 Pendulum steps with changing state. Browser checks also covered one-step import,
 unique library entries, dependency ZIP download and the opened workflow's saved

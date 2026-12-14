@@ -167,4 +167,4 @@ steps and exported as a two-camera, 227-transition LeRobot dataset. A fresh
 original/imported comparison repeated both seeds for each policy: all four trials
 reached the native task without execution errors. Both sides used unchanged
 weights. This validates the workflow and does not establish training improvement
-or general-purpose robot performance. [Validation record](validation/workbench-0.14.1.json).
+or general-purpose robot performance. Validation record.

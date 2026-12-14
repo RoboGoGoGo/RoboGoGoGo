@@ -127,7 +127,7 @@ better control, cross-robot transfer or RSI.
 [Learning/experiment guide](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/physics-learning.md)
 · [Data standard](data-standard.md) · [Online learning](online-learning.md).
 
-[Native, browser and independent-consumer qualification](validation/physics-learning-0.23.json).
+Native, browser and independent-consumer qualification.
 
 The retained 4000-interaction comparison completed all three variants and
 27 fresh-condition trials, with zero native sorting successes and no acquired

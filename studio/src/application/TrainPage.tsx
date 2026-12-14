@@ -1,28 +1,32 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useResource } from "./useResource";
 import OnlineTrainingPanel from "./OnlineTrainingPanel";
+import PandaTraining from "./PandaTraining";
 import type { Catalog } from "../workbench/types";
 import styles from "./application.module.css";
 
+function SavedInteractionRun() {
+  const { data, error } = useResource<Catalog>(
+    "/catalog?include_archived=true",
+  );
+  if (error) return <p role="alert">{error}</p>;
+  return data ? (
+    <OnlineTrainingPanel presets={data.presets} />
+  ) : (
+    <p role="status">Opening saved training run…</p>
+  );
+}
+
 export default function TrainPage() {
-  const { data, error, loading, refresh } = useResource<Catalog>("/catalog");
+  const [savedRun, setSavedRun] = useState(false);
+  useEffect(() => {
+    setSavedRun(new URL(location.href).searchParams.has("run"));
+  }, []);
   return (
     <main className={styles.page}>
-      {loading && !data && <p role="status">Loading training tasks…</p>}
-      {error && (
-        <div role="alert">
-          <h1>Training is temporarily unavailable</h1>
-          <p>{error}</p>
-          <button
-            className={styles.secondaryButton}
-            onClick={() => void refresh().catch(() => {})}
-          >
-            Retry loading training
-          </button>
-        </div>
-      )}
-      {data && <OnlineTrainingPanel presets={data.presets} />}
+      {savedRun ? <SavedInteractionRun /> : <PandaTraining />}
     </main>
   );
 }

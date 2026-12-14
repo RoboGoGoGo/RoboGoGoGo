@@ -7,7 +7,9 @@ export function withDefaultGoal(graph: Graph, catalog: Catalog): Graph {
   const sample = graph.nodes.find((node) => node.type === "sample");
   const preset =
     task?.parameters.preset ??
-    (sample?.parameters.sample === "openvla" ? "openvla-libero" : "ur5e-lift");
+    (sample?.parameters.sample === "openvla"
+      ? "openvla-libero"
+      : "panda-libero-spatial-0");
   const config =
     task?.parameters.config ??
     catalog.presets.find((value) => value.id === preset)?.config;

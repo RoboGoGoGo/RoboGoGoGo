@@ -222,20 +222,3 @@ caller supplies an audit directory when provenance capture is needed.
 See the hardware and perception tests for SDK contracts, calibration, clock,
 localization and invalid-input cases. No application route is supplied by these
 libraries, and read-only geometry does not authorize robot actions.
-
-## Validation boundary
-
-Run `pytest tests/test_hardware_localization.py tests/test_hardware_perception.py
-tests/test_intrinsic_calibration.py tests/test_hardware.py`.
-These tests include numerical camera/robot fixtures, actual OpenCV stereo and
-calibration algorithms, timing rejection, uncertainty/pose-budget checks, and API
-lifecycle tests. They do not replace target-hardware validation: independently
-measure transforms and clock alignment, verify reconstructed stationary geometry
-while moving the base, head and wrists, and test relocalization and transport loss before using the memory for any
-physical control. Hardware motion remains outside this integration.
-
-References: [ROS CameraInfo conventions](https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/CameraInfo.msg),
-[ROS timestamp synchronization](https://github.com/ros2/message_filters/blob/rolling/doc/index.rst),
-[OpenCV calibration](https://docs.opencv.org/4.8.0/d9/d0c/group__calib3d.html).
-
-Static TF QoS reference: [ROS 2 static listener QoS](https://docs.ros.org/en/rolling/p/tf2_ros/generated/classtf2__ros_1_1StaticListenerQoS.html).

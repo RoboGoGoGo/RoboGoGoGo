@@ -64,7 +64,7 @@ starter workflows, the node library and recent runs. Select a node in the center
 React Flow canvas to open its settings on the left. The right **Robot & environment**
 panel keeps the native cameras, task feedback and recording playback visible.
 Each side panel scrolls independently. On narrow screens, the panels stack.
-[Layout validation](validation/workbench-layout.json).
+Layout validation.
 
 ## First run
 
@@ -232,4 +232,4 @@ sharing. Custom installed node plugins, remote workers, arbitrary workflow loops
 and training orchestration are not implemented. It is not yet an ecosystem on
 the scale of n8n or ComfyUI.
 
-[Release validation](validation/workbench-0.8.json) records the executed checks.
+Release validation records the executed checks.

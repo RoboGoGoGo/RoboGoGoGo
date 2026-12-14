@@ -75,7 +75,9 @@ def wheel_rates(action, *, wheel_radius=0.033, track_width=0.15):
     return ((v - w * track_width / 2) / wheel_radius, (v + w * track_width / 2) / wheel_radius)
 
 
-class CarEnvironment:
+class KinematicCarEnvironment:
+    """Retained planar baseline for reading and reproducing earlier experiments."""
+
     def __init__(self, config):
         distance = config.kwargs.get("stop_distance_m", 0.45)
         task_config(distance)
@@ -159,21 +161,16 @@ class CarEnvironment:
             raise ValueError("Reset the car before stepping a finished episode")
         action = self.spec.validate_action(action)
         old_distance, old_bearing = self.geometry()
-        v, w = action
-        dt = 1 / self.spec.config.control_hz
-        direction = self.heading + w * dt / 2
-        advance = v * dt * np.sinc(w * dt / (2 * math.pi))
-        self.position += advance * np.array([math.cos(direction), math.sin(direction)])
-        self.heading = math.atan2(math.sin(self.heading + w * dt), math.cos(self.heading + w * dt))
+        self._advance(action)
         self.steps += 1
         self.last_action = action
         distance, bearing = self.geometry()
         observation = self._observe()
-        stopped = v <= 0.08 and abs(w) <= 0.25
+        stopped = self._stopped(action)
         reached = abs(distance - self.goal) <= 0.08 and abs(bearing) <= 0.15 and stopped
         self.stable = self.stable + 1 if reached else 0
         success = self.stable >= 3
-        collision = distance < 0.18
+        collision = self._collision(distance)
         lost = observation.state[0] == 0
         terminated = bool(success or collision or lost)
         truncated = self.steps >= self.spec.config.max_steps and not terminated
@@ -207,6 +204,20 @@ class CarEnvironment:
             },
         )
 
+    def _advance(self, action):
+        v, w = action
+        dt = 1 / self.spec.config.control_hz
+        direction = self.heading + w * dt / 2
+        advance = v * dt * np.sinc(w * dt / (2 * math.pi))
+        self.position += advance * np.array([math.cos(direction), math.sin(direction)])
+        self.heading = math.atan2(math.sin(self.heading + w * dt), math.cos(self.heading + w * dt))
+
+    def _stopped(self, action):
+        return action[0] <= 0.08 and abs(action[1]) <= 0.25
+
+    def _collision(self, distance):
+        return distance < 0.18
+
     def scene(self):
         return {
             "position": self.position.tolist(),
@@ -218,3 +229,10 @@ class CarEnvironment:
 
     def close(self):
         self.done = True
+
+
+def CarEnvironment(config):
+    """The application and learner use native wheel/ground physics by default."""
+    from .car_physics import PhysicsCarEnvironment
+
+    return PhysicsCarEnvironment(config)

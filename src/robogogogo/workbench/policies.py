@@ -189,15 +189,19 @@ class ProcessPolicy:
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
         try:
-            response = self._exchange(dict(type="reset", environment=spec.to_dict(), seed=seed))
-            if response.get("ready") is not True:
-                raise ValueError("Policy process did not acknowledge the environment contract")
-            self.metadata = response.get("metadata", {})
-            if not isinstance(self.metadata, dict):
-                raise ValueError("Policy process metadata must be an object")
+            self.reset(spec, seed=seed)
         except BaseException:
             self.close()
             raise
+
+    def reset(self, spec, *, seed):
+        """Clear policy history/action chunks while retaining the loaded model."""
+        response = self._exchange(dict(type="reset", environment=spec.to_dict(), seed=seed))
+        if response.get("ready") is not True:
+            raise ValueError("Policy process did not acknowledge the environment contract")
+        self.metadata = response.get("metadata", {})
+        if not isinstance(self.metadata, dict):
+            raise ValueError("Policy process metadata must be an object")
 
     def _read(self):
         try:

@@ -112,7 +112,7 @@ class OnlineEnvironment(gym.Env):
                 k: v
                 for k, v in RUNTIME.items()
                 if self.config.backend != "car"
-                or k in {"torch", "stable-baselines3", "gymnasium", "numpy"}
+                or k in {"torch", "stable-baselines3", "gymnasium", "numpy", "mujoco"}
             },
             "termination": (
                 "first native success or native/declared horizon"
@@ -120,7 +120,9 @@ class OnlineEnvironment(gym.Env):
                 else "native terminated/truncated flags or declared horizon; success alone does not end a goal episode"
             ),
             "reward": {
-                "source": "planar car task" if self.config.backend == "car" else "native simulator",
+                "source": "native wheel-contact car task"
+                if self.config.backend == "car"
+                else "native simulator",
                 "shaped": (
                     bool(self.config.kwargs.get("reward_shaping", False))
                     if self.config.backend == "robosuite"

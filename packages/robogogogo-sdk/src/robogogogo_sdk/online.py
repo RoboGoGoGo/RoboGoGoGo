@@ -189,10 +189,12 @@ def validate_definition(value):
     car_runtime = {
         k: v
         for k, v in RUNTIME.items()
-        if k in {"torch", "stable-baselines3", "gymnasium", "numpy"}
+        if k in {"torch", "stable-baselines3", "gymnasium", "numpy", "mujoco"}
     }
+    legacy_car_runtime = {k: v for k, v in car_runtime.items() if k != "mujoco"}
     if value.get("runtime_versions") != RUNTIME and not (
-        spec["config"]["backend"] == "car" and value.get("runtime_versions") == car_runtime
+        spec["config"]["backend"] == "car"
+        and value.get("runtime_versions") in (car_runtime, legacy_car_runtime)
     ):
         raise ValueError("Unsupported online native runtime versions")
     if value.get("observation_kind") not in {"state", "goal"}:

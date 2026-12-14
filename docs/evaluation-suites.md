@@ -142,7 +142,7 @@ numbers of tasks and seeds do not establish a reliable ranking or general-purpos
 robot competence. See [the model guide](model-workflows.md) for each checkpoint's
 declared adapter and the scope of native checks.
 
-[0.13 validation](validation/workbench-0.13.json) records executed native trials,
+0.13 validation records executed native trials,
 software tests and browser checks.
 
 ## Find regressions by seed

@@ -57,7 +57,7 @@ export default function RobotScene({
         ? "openvla-libero"
         : task?.parameters.config
           ? ""
-          : "ur5e-lift"),
+          : "panda-libero-spatial-0"),
   );
   const preset = catalog.presets.find((value) => value.id === presetId);
   const baseConfig = (task?.parameters.config ??

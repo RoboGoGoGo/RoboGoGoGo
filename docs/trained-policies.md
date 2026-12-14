@@ -54,26 +54,6 @@ be accessible on the machine running the app. Use a prepared portable release
 and the existing **Import another checkpoint** flow when transferring models
 between machines. This local discovery does not implement a cloud model registry.
 
-## Validation
-
-The browser test discovered both real Lift candidates, opened candidate 00, ran
-a new native simulation from its Models card, played the recording and sought
-to its final frame. Lift succeeded in 46 steps. The recorded policy reported
-checkpoint SHA-256 `39e73671efcc7da10a1ae6db438fcf5e28270d395fde9fdd6a747febe2be9d5b`,
-matching the newly trained candidate rather than its parent. Desktop and mobile
-layouts were inspected; the final camera showed the robot holding the cube.
-[Validation record](validation/trained-policy-ux.json).
-
-Local checks: 26 Python tests, 11 frontend tests, TypeScript checking, the
-production build and the real browser flow. To repeat the browser check against
-a prepared local workbench, set `ROBOGOGOGO_GUI_BASE_URL` and run
-`npm run test:trained-policies` from `studio/`.
-
-Opening a workspace preserves completed job metadata rather than rewriting every
-record. Interrupted active jobs still receive their recovery status. The normal
-workspace was reopened with 104 existing run records and both trained candidates
-available; 46 job-engine, recovery and headless-workflow regression checks passed.
-
 ## Portable π0.5 releases
 
 Prepare the release in RoboPolicy using its
@@ -98,4 +78,4 @@ managed consumer runtime without RoboPolicy installed. Spatial tasks 0 and 1
 succeeded at seed 0 in 74 and 113 steps under a 280-step cap; both two-camera
 recordings passed frame validation. This is integration evidence, with no
 frozen-parent comparison or held-out-task generalization claim.
-[Exact training, release, runtime and recording identities](validation/pi05-foundation-v1.json).
+Exact training, release, runtime and recording identities.

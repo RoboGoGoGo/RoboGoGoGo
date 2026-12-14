@@ -36,9 +36,9 @@ def recommend_templates(parameters, *, goal=None):
         options.append({**value, "reason": reason, "recommended": recommended})
 
     for identity in (
+        "pi05-libero",
         "smolvla-libero",
         "vla",
-        "pi05-libero",
         "ufactory-ddpg-reach",
         "diffusion-toolhang",
         "sb3-panda-push",

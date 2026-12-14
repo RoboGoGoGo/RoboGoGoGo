@@ -766,6 +766,8 @@ class JobManager:
             ]
             for seed in params["seeds"]:
                 command += ["--seed", str(seed)]
+            if params.get("interactive"):
+                command += ["--application"]
             command += ["--policy-timeout", str(policy.get("timeout", 600))]
             if policy.get("instruction"):
                 command += [f"--instruction={policy['instruction']}"]
@@ -1014,7 +1016,14 @@ class JobManager:
                     for edge in edges
                 }
                 folder = self.root / identity / nid
-                folder.mkdir()
+                # Instruction requests can enqueue commands while scene/model
+                # preparation is still running, before this node starts.
+                folder.mkdir(
+                    exist_ok=bool(
+                        nodes[nid]["type"] == "rollout"
+                        and nodes[nid]["parameters"].get("interactive")
+                    )
+                )
                 self._update(
                     identity, nid, status="running", message="Running", started_at=time.time()
                 )

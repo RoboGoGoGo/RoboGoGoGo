@@ -162,7 +162,8 @@ def test_open_uses_native_export_and_persists_binding_through_existing_api(train
     monkeypatch.setattr(module.subprocess, "run", export)
     app = create_app(workspace=workspace / "jobs", checkout=workspace / "no-checkout")
     with TestClient(app) as client:
-        models = client.get("/api/workbench/trained-policies").json()["models"]
+        models = client.get("/api/workbench/trained-policies?include_archived=true").json()["models"]
+        assert client.get("/api/workbench/trained-policies").json()["models"] == []
         response = client.post(f"/api/workbench/trained-policies/{models[0]['id']}/open", json={})
         assert response.status_code == 200, response.text
         imported = response.json()
@@ -183,7 +184,7 @@ def test_export_timeout_is_actionable_and_never_starts_training(training, monkey
     monkeypatch.setattr(module.subprocess, "run", timeout)
     app = create_app(workspace=workspace / "jobs", checkout=workspace / "no-checkout")
     with TestClient(app) as client:
-        model = client.get("/api/workbench/trained-policies").json()["models"][0]
+        model = client.get("/api/workbench/trained-policies?include_archived=true").json()["models"][0]
         response = client.post(f"/api/workbench/trained-policies/{model['id']}/open", json={})
         assert response.status_code == 422 and "timed out" in response.json()["detail"]
 

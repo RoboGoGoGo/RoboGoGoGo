@@ -97,7 +97,7 @@ Qualification covers real recorded loss, negative/missing values, explicit
 sampling, unavailable metrics, downloads, copied chart URLs, unknown comparison
 rates and 390/320-pixel layouts. The native stopped-checkpoint test checks actor
 identity, the original robot/environment binding, fresh recording and unchanged
-checkpoint bytes. [Local validation record](validation/research-interface-0.27.json).
+checkpoint bytes. Local validation record.
 
 Chart.js integration follows its [bundler documentation](https://www.chartjs.org/docs/latest/getting-started/integration.html),
 [accessibility guidance](https://www.chartjs.org/docs/latest/general/accessibility.html)

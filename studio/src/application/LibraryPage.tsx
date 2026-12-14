@@ -2,16 +2,16 @@ import styles from "./application.module.css";
 
 const sections = [
   {
-    name: "Robots & assets",
+    name: "Franka Panda",
     description:
-      "Robot bodies, objects and scene assets for configuring an experiment.",
+      "One Panda arm with a parallel gripper, scene and wrist cameras, and LIBERO pose control.",
     href: "/workbench/#library",
-    action: "Browse robots & assets",
+    action: "Open Panda workspace",
   },
   {
     name: "Environments",
     description:
-      "Native simulator scenes, task definitions and setup requirements.",
+      "The 40 LIBERO tasks covered by the selected Panda demonstration dataset.",
     href: "/simulators/",
     action: "Browse environments",
   },

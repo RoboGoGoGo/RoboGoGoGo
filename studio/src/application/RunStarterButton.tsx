@@ -6,8 +6,8 @@ import type { Catalog, Job } from "../workbench/types";
 import styles from "./application.module.css";
 
 export default function RunStarterButton({
-  template = "sb3-panda-push",
-  children = "Run Panda pushing",
+  template = "pi05-libero",
+  children = "Run Panda in LIBERO",
 }: {
   template?: string;
   children?: React.ReactNode;

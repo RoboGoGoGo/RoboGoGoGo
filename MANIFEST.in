@@ -7,7 +7,8 @@ recursive-include studio/src *.ts *.tsx *.css
 recursive-include studio/scripts *.mjs
 recursive-include studio/tests *.mjs
 recursive-include studio/public *.svg *.jpg *.png
-recursive-include docs *.md *.json *.png
+recursive-include docs *.md *.png
+include docs/site.json
 recursive-include examples *.py *.json *.yaml *.urdf *.zip *.md LICENSE NOTICE
 include examples/integrations/pendulum-plugin/pyproject.toml
 prune examples/integrations/pendulum-plugin/build

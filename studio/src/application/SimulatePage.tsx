@@ -18,6 +18,9 @@ export default function SimulatePage() {
   const saved = useResource<Saved>("/trained-policies");
   const [route, setRoute] = useState<string | null>(null);
   const [graph, setGraph] = useState<Graph | null>(null);
+  const [executionCatalog, setExecutionCatalog] = useState<Catalog | null>(
+    null,
+  );
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,6 +42,7 @@ export default function SimulatePage() {
     let live = true;
     setError("");
     setGraph(null);
+    setExecutionCatalog(null);
     setJob(null);
     setRecordings([]);
     setLog("");
@@ -46,6 +50,7 @@ export default function SimulatePage() {
     const query = new URLSearchParams(route);
     void (async () => {
       let value: Graph;
+      let metadata = catalog.data!;
       if (query.has("job")) {
         const current = await api<Job>(
           `/jobs/${encodeURIComponent(query.get("job")!)}`,
@@ -77,8 +82,13 @@ export default function SimulatePage() {
         value = recommendation.graph;
         if (live) setRequirements(recommendation.requirements ?? "");
       } else {
-        const id = query.get("template") ?? "sb3-panda-push";
-        const selected = catalog.data!.templates.find((t) => t.id === id);
+        const id = query.get("template") ?? "pi05-libero";
+        let selected = catalog.data!.templates.find((t) => t.id === id);
+        if (!selected && query.has("template")) {
+          const archived = await api<Catalog>("/catalog?include_archived=true");
+          metadata = archived;
+          selected = archived.templates.find((t) => t.id === id);
+        }
         if (!selected)
           throw new Error(
             "This simulation is unavailable. Choose another task below.",
@@ -86,7 +96,26 @@ export default function SimulatePage() {
         value = selected.graph;
         if (live) setRequirements(selected.requirements);
       }
-      if (live) setGraph(value);
+      if (
+        value.nodes.some(
+          (node) =>
+            (node.type === "model" &&
+              !metadata.models.some(
+                (model) => model.id === node.parameters.recipe,
+              )) ||
+            (node.type === "task" &&
+              node.parameters.preset &&
+              !metadata.presets.some(
+                (preset) => preset.id === node.parameters.preset,
+              )),
+        )
+      ) {
+        metadata = await api<Catalog>("/catalog?include_archived=true");
+      }
+      if (live) {
+        setExecutionCatalog(metadata);
+        setGraph(value);
+      }
     })().catch((e) => {
       if (live) setError((e as Error).message);
     });
@@ -173,7 +202,7 @@ export default function SimulatePage() {
       ? `trained:${selection.get("trained")}`
       : selection.has("preset")
         ? `preset:${selection.get("preset")}`
-        : `template:${selection.get("template") ?? "sb3-panda-push"}`;
+        : `template:${selection.get("template") ?? "pi05-libero"}`;
   return (
     <main className={styles.page}>
       <section className={styles.intro}>
@@ -222,7 +251,7 @@ export default function SimulatePage() {
               <option value={`job:${job.id}`}>{job.name} · saved run</option>
             )}
             {selection.has("template") &&
-              !["sb3-panda-push", "sb3-panda-pick-place", "vla-demo"].includes(
+              !["pi05-libero", "vla-demo"].includes(
                 selection.get("template")!,
               ) && (
                 <option value={`template:${selection.get("template")}`}>
@@ -232,11 +261,8 @@ export default function SimulatePage() {
                 </option>
               )}
             <optgroup label="Recommended starters">
-              <option value="template:sb3-panda-push">
-                Panda · Push a block · pretrained CPU policy
-              </option>
-              <option value="template:sb3-panda-pick-place">
-                Panda · Pick and place · pretrained CPU policy
+              <option value="template:pi05-libero">
+                Panda · LIBERO · π0.5 · NVIDIA GPU
               </option>
               <option value="template:vla-demo">
                 Panda · Recorded OpenVLA example · no simulator setup
@@ -367,7 +393,7 @@ export default function SimulatePage() {
           <div className={flow.viewer}>
             <RobotScene
               guided
-              catalog={catalog.data}
+              catalog={executionCatalog ?? catalog.data}
               graph={graph}
               job={job}
               onPreview={setJob}

@@ -38,7 +38,7 @@ work. Package Hub distribution is also future work; existing model-release Hub
 downloads remain available. These limits are intentional and are not claims of
 completed cloud support.
 
-The [local validation record](validation/packages-0.20.json) records the exported
+The local validation record records the exported
 and reimported Lift package reproducing the reference 45-step success and 400-step
 timeout, with changed state and camera frames. These checks reuse the reference
 seeds and do not increase the model's benchmark trial count.
@@ -63,7 +63,7 @@ larger protocols fail explicitly. Environment/policy components do not accept
 The independent [SDK guide](../packages/robogogogo-sdk/README.md) describes the
 Python API. This adds an authoring path, without changing published model scores.
 
-The [SDK 0.2 integration record](validation/packages-sdk-0.2.json) covers a package
+The SDK 0.2 integration record covers a package
 authored by the built robopolicy wheel without installed training/simulation
 frameworks, ZIP transfer and native replay in another workspace. The replay
 matched the existing 45-step success and 400-step timeout, with changing state

@@ -27,6 +27,7 @@ def test_main_pages_and_removed_standalone_routes(tmp_path):
         create_app(workspace=tmp_path / "jobs", static=static_directory(tmp_path))
     ) as client:
         assert client.get("/", follow_redirects=False).status_code == 200
+        assert client.get("/car/", follow_redirects=False).headers["location"] == "/"
         legacy = client.get("/?template=sb3-panda-push&seed=0", follow_redirects=False)
         assert legacy.headers["location"] == "/workbench/?template=sb3-panda-push&seed=0"
         for route in (
@@ -48,8 +49,11 @@ def test_main_pages_and_removed_standalone_routes(tmp_path):
             "/execution/",
             "/api/demo/scene",
             "/api/snapshot",
+            "/api/car/preview",
+            "/api/car/runs",
         ):
             assert client.get(route).status_code == 404, route
+        assert client.post("/api/car/train", json={}).status_code == 405
 
 
 def test_app_info_import_has_no_native_initialization():

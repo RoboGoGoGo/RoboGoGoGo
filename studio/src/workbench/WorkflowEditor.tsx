@@ -368,7 +368,14 @@ function Editor() {
     const templateId = url.searchParams.get("template");
     const presetId = url.searchParams.get("preset");
     void (async () => {
-      const value = await api<Catalog>("/catalog");
+      let value = await api<Catalog>("/catalog");
+      if (
+        (templateId &&
+          !value.templates.some((item) => item.id === templateId)) ||
+        (presetId && !value.presets.some((item) => item.id === presetId))
+      ) {
+        value = await api<Catalog>("/catalog?include_archived=true");
+      }
       let next: Graph | null = null;
       let restoredJob: Job | null = null;
       // Explicit links take precedence over this browser's previous draft/run.
@@ -438,8 +445,23 @@ function Editor() {
       }
       if (!live) return;
       next ??= (
-        value.templates.find((t) => t.id === "policy") ?? value.templates[0]
+        value.templates.find((t) => t.id === "pi05-libero") ??
+        value.templates[0]
       ).graph;
+      if (
+        next.nodes.some((node) => {
+          if (node.type !== "task") return false;
+          const config = node.parameters.config as Parameters | undefined;
+          return config
+            ? config.backend !== "libero" ||
+                JSON.stringify(config.robots) !== '["Panda"]'
+            : !value.presets.some(
+                (preset) => preset.id === node.parameters.preset,
+              );
+        })
+      ) {
+        value = await api<Catalog>("/catalog?include_archived=true");
+      }
       setCatalog(value);
       loadGraph(next, value, url.searchParams.get("node"));
       setJob(restoredJob);
@@ -870,7 +892,7 @@ function Editor() {
     const id = `${kind}-${crypto.randomUUID().slice(0, 8)}`;
     const parameters: Parameters =
       kind === "task"
-        ? { preset: "ur5e-lift" }
+        ? { preset: "panda-libero-spatial-0" }
         : kind === "goal"
           ? { text: "Pick up the object and place it at the target." }
           : kind === "policy"
@@ -880,7 +902,10 @@ function Editor() {
               : kind === "dataset"
                 ? { videos: false }
                 : kind === "model"
-                  ? { recipe: "openvla-libero-spatial", device: "cuda" }
+                  ? {
+                      recipe: catalog?.models[0]?.id ?? "pi05-libero",
+                      device: "cuda",
+                    }
                   : kind === "adapter"
                     ? { profile: "auto" }
                     : kind === "planner"
@@ -933,7 +958,7 @@ function Editor() {
       const preset =
         sample?.parameters.sample === "openvla"
           ? "openvla-libero"
-          : "ur5e-lift";
+          : "panda-libero-spatial-0";
       return sample
         ? String(
             catalog?.presets.find((value) => value.id === preset)?.config
@@ -2053,7 +2078,7 @@ function Editor() {
                       preset:
                         sample.parameters.sample === "openvla"
                           ? "openvla-libero"
-                          : "ur5e-lift",
+                          : "panda-libero-spatial-0",
                     },
                     goal:
                       String(
@@ -2292,7 +2317,9 @@ function NodeSettings({
           Task preset
           <select
             aria-label="Task preset"
-            value={p.config ? "custom" : String(p.preset ?? "ur5e-lift")}
+            value={
+              p.config ? "custom" : String(p.preset ?? "panda-libero-spatial-0")
+            }
             onChange={(e) => {
               if (e.target.value !== "custom") {
                 const selected = catalog.presets.find(

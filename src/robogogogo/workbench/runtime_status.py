@@ -37,11 +37,12 @@ RUNTIMES = {
 # Qualified replacements use new directories; previous runtimes remain available.
 RUNTIME_PROFILES = {
     "car-learning": {
-        "revision": "car-sac292-torch213-v1",
+        "revision": "car-sac292-mujoco337-v2",
         "requirements": {
             "torch": "2.13.0",
             "stable-baselines3": "2.9.2",
             "gymnasium": "1.4.0",
+            "mujoco": "3.3.7",
             "numpy": "1.26.4",
         },
     },
@@ -74,7 +75,13 @@ RUNTIME_PROFILES["online-model-based"] = {
 }
 RECEIPT = "robogogogo-runtime.json"
 PROBE_MODULES = {
-    "car-learning": ["torch", "stable_baselines3", "safetensors", "robogogogo.workbench.car"],
+    "car-learning": [
+        "torch",
+        "stable_baselines3",
+        "mujoco",
+        "safetensors",
+        "robogogogo.workbench.car",
+    ],
     "online-model-based": ["torch", "tensordict", "robosuite", "robogogogo._vendor.tdmpc2.tdmpc2"],
     "online-rl": ["torch", "stable_baselines3", "robosuite", "gymnasium_robotics", "safetensors"],
     "pi05-lerobot": ["torch", "torchvision", "transformers", "lerobot.policies.pi05.modeling_pi05"],

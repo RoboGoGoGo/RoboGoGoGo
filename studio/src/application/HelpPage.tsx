@@ -29,9 +29,9 @@ export default function HelpPage() {
         <h1>Start with a live robot run.</h1>
         <p>
           Start pairs a pretrained policy with its robot and environment.
-          Simulate shows the camera and outcomes; Train starts learning; Runs
-          keeps your history. Library contains the resources for custom
-          experiments.
+          Simulate shows the camera and outcomes; Train provides the Panda
+          fine-tuning path; Runs keeps your history. Library contains the
+          resources for custom experiments.
         </p>
         <div className={styles.actions}>
           <a className={styles.primary} href="/">
@@ -43,24 +43,14 @@ export default function HelpPage() {
         </div>
       </section>
       <section id="training" className={styles.section}>
-        <h2>Train a policy</h2>
+        <h2>Train the Panda policy</h2>
         <p>
-          Open Train, choose a supported task and an interaction budget, and
-          start learning. Stop and resume preserve checkpoints. Completed
-          training offers Run learned policy and independent evaluation;
-          completion alone does not mean the task was learned.
+          Open Train for the pinned LIBERO dataset and π0.5 fine-tuning
+          commands. Training runs in RoboPolicy's terminal runtime. Prepare a
+          release, open it in Models, then compare it with the parent on the
+          same tasks and seeds.
         </p>
-        <a className={styles.secondaryButton} href="/train/">
-          Open Train
-        </a>
-        <p>
-          For demonstration datasets, pretrained adaptation and command-line
-          training, use{" "}
-          <a href="https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/training-base.md">
-            the RoboPolicy training guide
-          </a>
-          .
-        </p>
+        <a href="/train/">Open Panda training</a>
       </section>
       <div className={styles.helpGrid}>
         <section>
@@ -90,7 +80,7 @@ export default function HelpPage() {
             <li>
               <strong>Continue your experiment.</strong>
               <p>
-                Train offers supported interaction-learning tasks. Runs reopens
+                Train describes dataset-based Panda fine-tuning. Runs reopens
                 simulations and checkpoints; Library holds models, data and
                 reusable packages.
               </p>
@@ -108,13 +98,12 @@ export default function HelpPage() {
             </p>
           </article>
           <article className={styles.answer}>
-            <h3>Does every robot come with a VLA?</h3>
+            <h3>Which robot and controller are used?</h3>
             <p>
-              Each scene supplies a robot and its native controls. The supplied
-              model recipes declare their supported LIBERO camera/state/action
-              contracts. The CPU xArm6 DDPG example follows numeric reach
-              targets. Other pairings need their own compatible checkpoint and
-              adapter.
+              The active setup is Franka Panda in LIBERO, with scene and wrist
+              cameras and its native pose controller. A saved policy must match
+              those observation and action conventions. Existing experiments
+              keep their original robot and runtime definitions.
             </p>
           </article>
           <article className={styles.answer}>

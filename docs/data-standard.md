@@ -119,7 +119,7 @@ The catalog classifies artifacts as:
 
 A portable package uses `package://self/...` or a declared dependency reference.
 The consumer resolves locations when materializing the graph. A local process
-workflow with `/home/.../python` and checkpoint paths remains host-bound. Export a
+workflow with `/path/to/python` and checkpoint paths remains host-bound. Export a
 verified release/package for exchange; regenerate local execution paths on import.
 
 Inference releases contain selected weights/processors, binding and evidence.
@@ -130,7 +130,7 @@ fine-tuning from inference weights are different operations with separate record
 
 | Execution/storage environment | Where content lives | What may change | What remains unchanged |
 |---|---|---|---|
-| Local workstation | Authored directories; installed workspace package objects/bundles; native datasets/runs | Workspace root, virtualenv and materialized paths | Original manifests, file hashes, dependency identities and robot semantics |
+| Local environment | Authored directories; installed workspace package objects/bundles; native datasets/runs | Workspace root, virtualenv and materialized paths | Original manifests, file hashes, dependency identities and robot semantics |
 | Another machine or remote GPU host | Transfer a verified bundle/release, install dependencies, materialize local paths | Interpreter, cache, device selection within supported runtime contracts | Dataset splits, checkpoint identity and recorded evaluation provenance |
 | Hosted service | Immutable original bytes in object storage; authorized DB records reference them | Bucket/key, DB IDs, cache entries and dispatch attempts | Portable package/reference shapes and payload bytes |
 | Another simulator or physical robot | Target adapter implements the declared contract | Backend implementation, device I/O and target binding | Explicit meanings of observations/actions; target performance requires fresh evaluation |
@@ -192,7 +192,7 @@ reported as fixtures; native execution evidence names the actual tested pairing.
 Cloud deployment and general cross-robot adaptation require their own acceptance
 work. No GitHub Actions configuration is required for these checks.
 
-[Recorded v1 conformance](validation/data-standard-v1.json) covers an actual trained
+Recorded v1 conformance covers an actual trained
 release exported through RoboPolicy, installed in three fresh RoboGoGoGo workspaces
 and projected through storage fixtures with identical manifest identity. It also
 records package/release regression tests and desktop/mobile Help verification.

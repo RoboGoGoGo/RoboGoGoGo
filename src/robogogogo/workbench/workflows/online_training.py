@@ -375,7 +375,7 @@ class OnlineTrainingManager:
             environment = {
                 **os.environ,
                 "PYTHONUNBUFFERED": "1",
-                "MUJOCO_GL": "egl",
+                "MUJOCO_GL": os.environ.get("MUJOCO_GL", "egl"),
                 "OMP_NUM_THREADS": "1",
                 "OPENBLAS_NUM_THREADS": "1",
                 "MKL_NUM_THREADS": "1",
@@ -402,6 +402,13 @@ class OnlineTrainingManager:
                     else ROBOPOLICY_SOURCE
                 )
             uv = Path(sys.executable).parent / "uv"
+            sdk_overrides = []
+            if self.checkout:
+                sdk = self.checkout / "packages/robogogogo-sdk"
+                if (sdk / "pyproject.toml").is_file():
+                    override = folder / "local-sdk-override.txt"
+                    override.write_text("robogogogo-sdk @ " + sdk.as_uri() + "\n")
+                    sdk_overrides = ["--overrides", str(override)]
             self._command(
                 identity,
                 [
@@ -413,6 +420,7 @@ class OnlineTrainingManager:
                     f"robopolicy @ {source}"
                     if car
                     else f"robopolicy[{'model-based' if algorithm == 'tdmpc2' else 'online'}] @ {source}",
+                    *sdk_overrides,
                     *(
                         ["--reinstall-package", "robopolicy"]
                         if source.startswith("file://")

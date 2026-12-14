@@ -11,38 +11,17 @@
       "group": "robogogogo"
     },
     {
+      "source": "docs/robot-application.md",
+      "slug": "robogogogo/robot-application",
+      "title": "Robot application",
+      "description": "Use text instructions, live cameras and persistent scene controls; understand current behavior limits.",
+      "group": "robogogogo"
+    },
+    {
       "source": "docs/app-navigation.md",
       "slug": "robogogogo/app-navigation",
       "title": "Navigate the workbench",
       "description": "Find simulation, training, runs, results and the next action.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/simulator-backends.md",
-      "slug": "robogogogo/simulator-backends",
-      "title": "Choose a simulator",
-      "description": "Native environments, isolated runtimes and supported task/controller pairings.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/simulation-library.md",
-      "slug": "robogogogo/simulation-library",
-      "title": "Robots and environments",
-      "description": "Explore robot assets and select a native manipulation scene.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/trained-panda.md",
-      "slug": "robogogogo/trained-panda",
-      "title": "Run a pretrained policy",
-      "description": "Run the paired Panda pushing or pick-and-place starter on CPU.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/online-learning.md",
-      "slug": "robogogogo/online-learning",
-      "title": "Train in the workbench",
-      "description": "Start, monitor, resume and test an interaction-learning experiment.",
       "group": "robogogogo"
     },
     {
@@ -53,31 +32,10 @@
       "group": "robogogogo"
     },
     {
-      "source": "docs/custom-environments.md",
-      "slug": "robogogogo/custom-environments",
-      "title": "Add an environment",
-      "description": "Implement native observation, action, reset and task-feedback contracts.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/research-interface.md",
-      "slug": "robogogogo/research-interface",
-      "title": "Inspect checkpoints and results",
-      "description": "Open exact checkpoints, inspect physical feedback and run fresh tests.",
-      "group": "robogogogo"
-    },
-    {
       "source": "docs/model-releases.md",
       "slug": "robogogogo/model-releases",
       "title": "Load model releases",
       "description": "Import compatible trained releases with their declared requirements.",
-      "group": "robogogogo"
-    },
-    {
-      "source": "docs/policy-data-loop.md",
-      "slug": "robogogogo/policy-data-loop",
-      "title": "Record and reuse experience",
-      "description": "Connect policy execution, recordings, datasets and later tests.",
       "group": "robogogogo"
     },
     {
@@ -107,34 +65,6 @@
       "title": "Files and storage",
       "description": "Map robot-learning artifacts to files, storage locations and import routes.",
       "group": "contracts"
-    },
-    {
-      "source": "packages/robogogogo-sdk/README.md",
-      "slug": "contracts/sdk",
-      "title": "SDK and portable packages",
-      "description": "The independent SDK for package validation, references and compatibility.",
-      "group": "contracts"
-    },
-    {
-      "source": "docs/vision.md",
-      "slug": "vision",
-      "title": "Research vision",
-      "description": "The mission: robot RSI and general intelligence across tasks, environments and embodiments.",
-      "group": "lab"
-    },
-    {
-      "source": "docs/architecture.md",
-      "slug": "architecture",
-      "title": "Architecture",
-      "description": "Simulation, policy learning, shared artifacts and the boundary between implementation and research.",
-      "group": "lab"
-    },
-    {
-      "source": "docs/rsi-program.md",
-      "slug": "rsi-program",
-      "title": "RSI research program",
-      "description": "Research questions about experience, retention and improvement beyond the public simulation and learning foundation.",
-      "group": "lab"
     }
   ]
 }

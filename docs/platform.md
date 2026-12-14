@@ -246,7 +246,7 @@ has a small quota. Distinct invocations need distinct temporary directories when
 running in parallel. The older test suite's root conftest initializes JAX;
 `--noconftest` keeps the workbench's minimal integration checks independent.
 
-[The initial 0.3 release verification](validation/workbench-0.3.json) records 30 distinct
+The initial 0.3 release verification records 30 distinct
 workbench cases passing across the simulator and model environments, native
 multi-robot collection, official SDK roundtrips, checkpoint-process checks,
 browser inspection, packaging, and installer verification. The additional broad

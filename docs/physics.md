@@ -18,7 +18,7 @@ The mobile step applies tire forces separately from actuator limits, with steeri
 longitudinal/lateral slip and a friction bound. Drive leases expire in simulation
 time. Static support checks and dynamic acceleration-based support monitoring
 reject unsafe predictions; this is not a tipping dynamics model or hardware safety
-controller. See [the mechanical and driving contract](mobile-robot-design.md).
+controller. See the mechanical and driving contract.
 
 ## Planned motion
 

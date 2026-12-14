@@ -1,0 +1,100 @@
+.application {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.scene,
+.conversation {
+  min-width: 0;
+  border: 1px solid var(--line, #343a42);
+  border-radius: 12px;
+  padding: 18px;
+}
+.viewport {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #11161d;
+  border-radius: 8px;
+}
+.viewport img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.viewport p {
+  padding: 24px;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.toolbar button {
+  padding: 8px 12px;
+  border: 1px solid var(--line, #343a42);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.toolbar button[aria-pressed="true"] {
+  border-color: #8db8fa;
+}
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.note {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.messages {
+  height: 310px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.user,
+.robot {
+  padding: 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.user {
+  background: rgba(95, 143, 220, 0.14);
+}
+.robot {
+  background: rgba(125, 135, 150, 0.1);
+}
+.composer {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.composer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+  padding: 12px;
+  border: 1px solid var(--line, #343a42);
+  border-radius: 8px;
+  font: inherit;
+}
+@media (max-width: 780px) {
+  .application {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .messages {
+    height: 200px;
+  }
+  .scene,
+  .conversation {
+    padding: 12px;
+  }
+}

@@ -13,8 +13,6 @@
     "node": ">=22.6.0"
   },
   "scripts": {
-    "test:application": "node tests/application.browser.mjs",
-    "test:car": "node tests/car.browser.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "npm run notices:check && next build --webpack && node scripts/package-static.mjs",
@@ -24,6 +22,8 @@
     "format": "prettier --write src app scripts tests next.config.ts package.json tsconfig.json",
     "format:check": "prettier --check src app scripts tests next.config.ts package.json tsconfig.json",
     "test:gui": "node tests/gui.browser.mjs",
+    "test:panda": "node tests/panda-focus.browser.mjs",
+    "test:robot": "node tests/robot-application.browser.mjs",
     "test:releases": "node tests/releases.browser.mjs",
     "test:packages": "node tests/packages.browser.mjs",
     "test:trained-policies": "node tests/trained-policies.browser.mjs",

@@ -28,12 +28,15 @@ type TrainedPolicy = {
 type Library = { models: TrainedPolicy[]; warnings: string[] };
 
 export default function TrainedPoliciesPanel() {
+  const [includeArchived, setIncludeArchived] = useState(false);
   const {
     data,
     loading,
     error: loadError,
     refresh,
-  } = useResource<Library>("/trained-policies");
+  } = useResource<Library>(
+    `/trained-policies?include_archived=${includeArchived}`,
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const open = async (model: TrainedPolicy, run: boolean) => {
@@ -59,11 +62,18 @@ export default function TrainedPoliciesPanel() {
     <section className={styles.section} id="trained-locally">
       <h2>Saved trained policies</h2>
       <p>
-        Your completed RoboAgent runs and prepared RoboPolicy models appear here
-        automatically. Each policy opens with its saved robot, environment and
-        controls. A prepared release may have been trained elsewhere. Saved
-        evaluation numbers belong to its source run, not a fresh local test.
+        Prepared Panda/LIBERO policies appear here automatically. Each opens
+        with its saved observation and action contract. Saved evaluation numbers
+        belong to the source experiment; run a fresh comparison after training.
       </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={includeArchived}
+          onChange={(event) => setIncludeArchived(event.target.checked)}
+        />
+        Show historical policies from other setups
+      </label>
       <div className={styles.actions}>
         <button
           className={styles.secondaryButton}

@@ -141,6 +141,8 @@ class LiberoEnvironment:
         self.terminate_on_success = True
 
     def reset(self, seed):
+        self._application_heights = {}
+        self._application_contacts = {}
         if type(seed) is not int or seed < 0:
             raise ValueError("Seed must be a nonnegative integer")
         prepare_libero()
@@ -306,6 +308,30 @@ class LiberoEnvironment:
         return StepResult(
             self._observation(raw), float(reward), terminated, truncated and not terminated, success
         )
+
+    def application_feedback(self):
+        """Contact/lift observations for the UI; never a language-goal evaluator."""
+        native = self.env.env
+        held = []
+        labels = {
+            "porcelain_mug_1": "white cup",
+            "red_coffee_mug_1": "red cup",
+            "white_yellow_mug_1": "yellow and white cup",
+        }
+        for name, obj in native.objects_dict.items():
+            body = native.sim.model.body_name2id(obj.root_body)
+            height = float(native.sim.data.body_xpos[body][2])
+            initial = self._application_heights.setdefault(name, height)
+            contact = bool(native._check_grasp(native.robots[0].gripper, obj.contact_geoms))
+            self._application_contacts[name] = (
+                self._application_contacts.get(name, 0) + 1 if contact else 0
+            )
+            if height - initial > 0.03 and self._application_contacts[name] >= 5:
+                held.append(labels.get(name, name.replace("_", " ")))
+        return {
+            "held_objects": held,
+            "scope": "Both-finger contact for five steps and lift above 3 cm; language-goal completion is unverified.",
+        }
 
     def close(self):
         if self.env is not None:

@@ -212,7 +212,7 @@ MUJOCO_GL=egl ROBOGOGOGO_TEST_HARNESS=1 \
   .venv-workbench/bin/python -m pytest --noconftest -q tests/test_workbench_integrations.py
 ```
 
-Native release evidence is recorded in [the 0.4 validation manifest](validation/workbench-0.4.json).
+Native release evidence is recorded in the 0.4 validation manifest.
 Upstream references: [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO),
 [ManiSkill](https://github.com/haosulab/ManiSkill),
 [RoboCasa](https://github.com/robocasa/robocasa), and

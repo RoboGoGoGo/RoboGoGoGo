@@ -50,7 +50,7 @@ No GitHub Actions or additional simulator support is required for these checks.
 
 ## Verified milestone
 
-The [recorded reference check](validation/reference-experiment-v1.json) verifies
+The recorded reference check verifies
 two fresh package installations, matching native/workbench outcomes, all 144
 camera frames from three fresh episodes, and actual browser playback. It also
 records the rendering regression failing before the fix and passing afterward.

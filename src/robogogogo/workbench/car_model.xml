@@ -1,0 +1,79 @@
+<mujoco model="RoboGoGoGo 2WD camera rover">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
+  <visual>
+    <global offwidth="960" offheight="600"/>
+    <quality shadowsize="1024" offsamples="0"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.5 0.5 0.5"/>
+    <map znear="0.005" zfar="20"/>
+  </visual>
+  <default>
+    <geom friction="0.9 0.005 0.0001" condim="4" solref="0.01 1"/>
+    <joint damping="0.001" armature="0.00001"/>
+    <default class="detail"><geom contype="0" conaffinity="0" mass="0.001"/></default>
+  </default>
+  <asset>
+    <texture name="floor_grid" type="2d" builtin="checker" rgb1="0.69 0.72 0.71" rgb2="0.75 0.78 0.77" width="512" height="512"/>
+    <material name="floor_mat" texture="floor_grid" texrepeat="12 12" reflectance="0.08"/>
+    <material name="shell" rgba="0.10 0.34 0.58 1" specular="0.5" shininess="0.35"/>
+    <material name="rubber" rgba="0.035 0.045 0.05 1" specular="0.1"/>
+    <material name="aluminium" rgba="0.66 0.70 0.72 1" specular="0.8" shininess="0.7"/>
+    <material name="board" rgba="0.05 0.28 0.19 1"/>
+    <material name="lens" rgba="0.025 0.06 0.10 1" specular="0.9" shininess="0.9"/>
+    <material name="target_red" rgba="0.83 0.055 0.04 1" specular="0.4" emission="0.25"/>
+  </asset>
+  <worldbody>
+    <light pos="1 -2 4" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
+    <light pos="-2 1 3" dir="0 0 -1" diffuse="0.4 0.4 0.4" castshadow="false"/>
+    <geom name="floor" type="plane" size="4 4 0.1" material="floor_mat"/>
+    <geom name="rear_wall" type="box" pos="3.5 0 0.22" size="0.04 3.5 0.22" rgba="0.80 0.81 0.77 1"/>
+    <geom name="left_wall" type="box" pos="0 3.5 0.22" size="3.5 0.04 0.22" rgba="0.80 0.81 0.77 1"/>
+    <geom name="right_wall" type="box" pos="0 -3.5 0.22" size="3.5 0.04 0.22" rgba="0.80 0.81 0.77 1"/>
+    <body name="target" pos="1.5 0 0.06">
+      <geom name="red_ball" type="sphere" size="0.06" material="target_red"/>
+    </body>
+    <body name="chassis" pos="0 0 0.055">
+      <freejoint name="chassis_free"/>
+      <geom name="chassis_plate" type="box" size="0.105 0.06 0.009" mass="0.55" material="shell"/>
+      <geom name="front_bumper" type="capsule" fromto="0.111 -0.06 0 0.111 0.06 0" size="0.009" mass="0.04" material="rubber"/>
+      <geom name="rear_bumper" type="capsule" fromto="-0.111 -0.06 0 -0.111 0.06 0" size="0.009" mass="0.04" material="rubber"/>
+      <geom name="left_gearbox" type="box" pos="0 0.045 -0.012" size="0.028 0.012 0.014" mass="0.08" material="aluminium"/>
+      <geom name="right_gearbox" type="box" pos="0 -0.045 -0.012" size="0.028 0.012 0.014" mass="0.08" material="aluminium"/>
+      <body name="left_wheel" pos="0 0.075 -0.022">
+        <joint name="left_axle" type="hinge" axis="0 1 0"/>
+        <geom name="left_tyre" type="cylinder" size="0.033 0.012" quat="0.70710678 0.70710678 0 0" mass="0.065" material="rubber"/>
+        <geom class="detail" type="cylinder" pos="0 0.013 0" size="0.019 0.001" quat="0.70710678 0.70710678 0 0" material="aluminium"/>
+        <geom class="detail" type="box" pos="0 0.015 0" size="0.024 0.002 0.003" material="shell"/>
+      </body>
+      <body name="right_wheel" pos="0 -0.075 -0.022">
+        <joint name="right_axle" type="hinge" axis="0 1 0"/>
+        <geom name="right_tyre" type="cylinder" size="0.033 0.012" quat="0.70710678 0.70710678 0 0" mass="0.065" material="rubber"/>
+        <geom class="detail" type="cylinder" pos="0 -0.013 0" size="0.019 0.001" quat="0.70710678 0.70710678 0 0" material="aluminium"/>
+        <geom class="detail" type="box" pos="0 -0.015 0" size="0.024 0.002 0.003" material="shell"/>
+      </body>
+      <body name="front_caster" pos="0.084 0 -0.043">
+        <joint name="front_caster_ball" type="ball" damping="0.00001"/>
+        <geom name="front_caster_contact" type="sphere" size="0.012" mass="0.015" material="aluminium"/>
+      </body>
+      <body name="rear_caster" pos="-0.084 0 -0.043">
+        <joint name="rear_caster_ball" type="ball" damping="0.00001"/>
+        <geom name="rear_caster_contact" type="sphere" size="0.012" mass="0.015" material="aluminium"/>
+      </body>
+      <geom class="detail" name="battery_holder" type="box" pos="-0.056 0 0.022" size="0.032 0.045 0.014" material="rubber"/>
+      <geom class="detail" type="cylinder" pos="-0.056 0.019 0.037" size="0.012 0.026" quat="0.70710678 0 0.70710678 0" rgba="0.68 0.69 0.63 1"/>
+      <geom class="detail" type="cylinder" pos="-0.056 -0.019 0.037" size="0.012 0.026" quat="0.70710678 0 0.70710678 0" rgba="0.68 0.69 0.63 1"/>
+      <geom class="detail" name="computer_board" type="box" pos="0.030 0 0.027" size="0.036 0.027 0.003" material="board"/>
+      <geom class="detail" type="box" pos="0.026 0 0.033" size="0.009 0.009 0.003" material="aluminium"/>
+      <geom class="detail" type="box" pos="0.050 -0.017 0.036" size="0.012 0.009 0.006" material="aluminium"/>
+      <geom class="detail" type="box" pos="0.004 0.019 0.033" size="0.003 0.020 0.003" material="rubber"/>
+      <geom class="detail" type="capsule" fromto="0.077 0 0.009 0.077 0 0.066" size="0.004" material="aluminium"/>
+      <geom class="detail" name="camera_module" type="box" pos="0.079 0 0.066" size="0.008 0.019 0.014" material="board"/>
+      <geom class="detail" name="camera_lens" type="cylinder" pos="0.091 0 0.067" size="0.009 0.007" quat="0.70710678 0 0.70710678 0" material="lens"/>
+      <camera name="front" pos="0.10 0 0.067" xyaxes="0 -1 0 0 0 1" fovy="83.5817"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left_motor" joint="left_axle" kv="0.025" ctrlrange="-14 14" forcerange="-0.12 0.12"/>
+    <velocity name="right_motor" joint="right_axle" kv="0.025" ctrlrange="-14 14" forcerange="-0.12 0.12"/>
+  </actuator>
+</mujoco>

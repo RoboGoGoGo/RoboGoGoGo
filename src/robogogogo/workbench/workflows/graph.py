@@ -54,8 +54,9 @@ NODES = {
 
 def presets():
     from ...packages.builtins import presets as bundled_presets
+    from .focus import presets as focused_presets
 
-    return bundled_presets()
+    return [*bundled_presets(), *focused_presets()]
 
 
 def task_config(parameters):
@@ -242,6 +243,8 @@ def validate_graph(value):
                 if params.get("device", "cpu") not in ("cpu", "cuda"):
                     raise ValueError(f"{identity}: choose cpu or cuda for model inference")
         elif kind == "rollout":
+            if type(params.get("interactive", False)) is not bool:
+                raise ValueError("interactive must be a boolean")
             seeds = params.setdefault("seeds", [0])
             if (
                 not isinstance(seeds, list)
@@ -251,6 +254,8 @@ def validate_graph(value):
             ):
                 raise ValueError(f"{identity}: use 1–32 distinct nonnegative seeds below 2^32")
             steps = params.setdefault("steps", 400)
+            if params.get("interactive") and len(seeds) != 1:
+                raise ValueError("An interactive robot session requires one seed")
             if type(steps) is not int or not 1 <= steps <= 10000:
                 raise ValueError(f"{identity}: steps must be between 1 and 10000")
         elif kind == "selection":

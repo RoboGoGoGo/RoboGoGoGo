@@ -73,16 +73,6 @@ competence across all scenes. RSI and cross-robot adaptation remain future work.
 See the [RoboPolicy guide](https://github.com/RoboGoGoGo/RoboPolicy/blob/main/docs/online-learning.md)
 for CLI training, resume, checkpoints and exact evidence limits.
 
-## Local qualification
-
-Run Python tests with `.venv-workbench/bin/python -m pytest -q`. The explicit
-`npm run test:online-training --prefix studio` browser check requires
-`ROBOGOGOGO_GUI_BASE_URL` pointing to a disposable workbench and a Playwright
-browser. It performs real Kinova3 training, stop/resume, release opening, native
-simulation and recording playback; it is not part of the fast frontend tests.
-Use `ROBOGOGOGO_TEST_ONLINE_RUN_ID` to reuse an existing completed test run.
-[Qualification record](validation/online-learning-0.22.json).
-
 ## Physical feedback and world-model learning
 
 RoboGoGoGo 0.23 adds TD-MPC2 selection, PickPlace physical observations and
@@ -101,11 +91,3 @@ RoboGoGoGo 0.24 places learning in **Train**, simulation and playback in
 **Simulate**, and both histories in **Runs**. **Library → Models** manages
 saved policies and imports. Older `/models/?train=...#online-training` and
 `/workbench/?job=...` links remain available.
-
-## Guided training qualification
-
-The [0.25 user-experience record](validation/training-experience-0.25.json) covers
-real simulation learning, validated before/after evaluations, stop/save, exact
-additional-budget continuation, exported policy execution and playback. It also
-checks existing training history, legacy links, invalid settings, copied review
-URLs and mobile layouts. Task-learning failures remain visible.

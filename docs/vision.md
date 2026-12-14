@@ -30,4 +30,4 @@ reuse on held-out problems. Broad transfer and recursive improvement need
 separate evidence.
 
 See the [public architecture](architecture.md) and
-[research questions](rsi-program.md).
+research questions.

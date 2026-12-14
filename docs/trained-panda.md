@@ -69,7 +69,7 @@ original runtime metadata.
 Both checkpoints were rerun across seeds 0–19. Source/converted weight hashes,
 configuration bindings, numeric targets, individual native outcomes and step
 counts match the retained qualification: **17/20** Push and **18/20** Pick-and-place.
-The [runtime update evidence](validation/sb3-torch213-v1.json) separates dependency
+The runtime update evidence separates dependency
 checks, native policy tests, fresh trials and browser execution. This is runtime
 compatibility evidence, not an improved policy or an upstream benchmark reproduction.
 
@@ -78,55 +78,6 @@ server. The launcher rejects a process with an older runtime configuration, and
 setup refuses to overwrite a preserved environment with a different profile.
 The replacement prepares automatically on its next workflow run. It does not
 retrain, relabel or replace the checkpoints.
-
-## Recorded qualification
-
-The original Torch 2.7.1 qualification is retained below. The Torch 2.13 update
-reproduced these per-seed results on the same Linux workstation.
-
-On this Linux CPU workstation, **20 seeds (0–19) per policy** produced:
-
-| Policy | Native successes | Native failures | Recordings |
-|---|---|---|---|
-| Push | **17/20** | Seeds 5, 6, 13 | 20 |
-| Pick-and-place | **18/20** | Seeds 12, 16 | 20 |
-
-Pick-and-place succeeded on **6/6 elevated-target trials** (target Z above 0.05 m).
-Twelve targets were at table height and two more were within 0.05 m of the
-table. Both workflow jobs completed all 40 episodes without execution errors;
-five robot attempts failed the native task. See the
-[validation record](validation/sb3-panda-v1.json) for per-seed outcomes, source and
-actor fingerprints, archive checksums and local check commands.
-
-To repeat the qualification from a checkout, choose a **new** output directory:
-
-```sh
-.venv-workbench/bin/python scripts/check-panda-policies.py \
-  --output runs/validation/panda-qualification-new
-```
-
-To gate a runtime change against a retained report, add
-`--compare-to /path/to/previous/validation.json`. A changed checkpoint/binding,
-missing or duplicated seeds, changed numeric targets, outcomes or step counts
-fails qualification after preserving its report. An explicitly selected seed
-subset can be compared with the corresponding reference trials.
-
-The default is seeds 0–19 for both policies. Repeat `--seed` to select a smaller
-set, or use `--recipe sb3-panda-push`. Normal managed setup and downloads apply;
-`--timeout` sets the seconds allowed per workflow. All attempts, including native
-failures, remain in the output workspace with a `validation.json` summary.
-
-The validation uses fresh simulators and fresh policy processes for every seed,
-deterministic CPU inference, native success feedback and complete episode
-recordings. The first, middle and final camera frames are checked for dimensions
-and changing pixels. Failed attempts are retained alongside successes. These
-small software trials do not establish visual control, language following,
-transfer to other robots, physical deployment or recursive self-improvement.
-
-An earlier exploratory probe reused a simulator across seeds. It found only
-**3/20** successes for the released sliding policy; sliding is excluded from the
-recommended starters. That probe has a different reset lifecycle and is not
-merged into the fresh-simulator qualification.
 
 ## Model provenance and storage
 

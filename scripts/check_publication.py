@@ -10,6 +10,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Add a repository only after reviewing whether its link belongs in public content.
 PUBLIC_REPOSITORIES = {
+    "danijar/dreamerv3",
+    "dlr-rm/stable-baselines3",
+    "facebookresearch/drqv2",
+    "farama-foundation/gymnasium",
+    "farama-foundation/gymnasium-robotics",
+    "farama-foundation/metaworld",
+    "genesis-embodied-ai/genesis-world",
+    "google-deepmind/mujoco_playground",
+    "nicklashansen/tdmpc2",
+    "qgallouedec/panda-gym",
+    "stable-baselines-team/stable-baselines3-contrib",
     "real-stanford/diffusion_policy",
     "xarm-developer/uf-gym",
     "physical-intelligence/openpi",
@@ -59,7 +70,7 @@ def content_issues(data):
         owner, repository = owner.decode().lower(), repository.decode().lower()
         if owner == "sponsors":
             continue
-        repository = repository.removesuffix(".git")
+        repository = repository.rstrip(".").removesuffix(".git")
         if f"{owner}/{repository}" not in PUBLIC_REPOSITORIES:
             issues.add("unreviewed GitHub repository link")
     return sorted(issues)

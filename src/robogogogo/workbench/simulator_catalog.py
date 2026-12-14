@@ -72,13 +72,15 @@ def scene_category(config):
 def simulator_catalog(workspace, checkout=None):
     from importlib.resources import files
 
-    from .workflows.graph import presets
+    from .workflows.focus import presets
 
     scenes = presets()
     previews = files("robogogogo.workbench.workflows").joinpath("previews")
     result = []
     for identity, (name, description, source, requirements) in SIMULATORS.items():
         selected = [p for p in scenes if p["config"]["backend"] == identity]
+        if not selected:
+            continue
         python, origin = runtime_python(workspace, checkout, identity)
         receipt = read_receipt(python)
         state = "setup_recorded" if receipt and receipt.get("status") == "ready" else "setup_on_run"
