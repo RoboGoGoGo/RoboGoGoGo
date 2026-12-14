@@ -222,7 +222,7 @@
       }
       canvas {
         width: 100%;
-        height: auto;
+        height: 440px;
         display: block;
         background: #eff2ed;
         border-block: 1px solid var(--line);
@@ -327,13 +327,13 @@
           grid-template-columns: 1fr;
         }
         .viewer-bottom {
-          grid-template-columns: 128px 1fr;
+          grid-template-columns: 96px minmax(0, 1fr);
           padding: 18px;
           gap: 14px;
         }
         .camera {
-          width: 128px;
-          height: 96px;
+          width: 96px;
+          height: 72px;
         }
         .section {
           padding: 20px;
@@ -356,6 +356,36 @@
           scroll-behavior: auto;
         }
       }
+      .instruction-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      .instruction-form input {
+        font-size: 18px;
+      }
+      #stop-car {
+        background: #9b3340;
+      }
+      .advanced-learning {
+        margin-top: 28px;
+      }
+      .advanced-learning > summary {
+        padding: 16px 0;
+      }
+      #live-status {
+        margin: 16px 0 0;
+      }
+      @media (max-width: 650px) {
+        .instruction-form {
+          grid-template-columns: 1fr 1fr;
+        }
+        .instruction-form > div {
+          grid-column: 1/-1;
+        }
+      }
     </style>
   </head>
   <body>
@@ -366,204 +396,235 @@
     <main>
       <div class="intro">
         <div class="eyebrow">One task. The complete loop.</div>
-        <h1>Teach a car to approach an object.</h1>
+        <h1>Tell the toy car what to do.</h1>
         <p class="muted">
-          Set the stopping distance, train a policy, and test it from a new
-          starting position. Take the same policy to a physical car when its
-          camera and motor driver are connected.
+          Enter an instruction and watch the car act in simulation. Start with
+          “go to the red ball” or “stop”.
         </p>
       </div>
-      <div class="line" aria-label="Workflow">
-        <span><b>1</b> Define the task</span><span>→</span
-        ><span><b>2</b> Train in RoboPolicy</span><span>→</span
-        ><span><b>3</b> Test in RoboGoGoGo</span><span>→</span
-        ><span><b>4</b> Connect a car</span>
-      </div>
-      <div class="layout">
-        <div class="panel">
-          <section class="section">
-            <h2>1. Approach and stop</h2>
-            <p class="muted">
-              One two-wheel car and one red object. Stop in front of it without
-              touching it.
-            </p>
-            <label for="distance">Stopping distance · metres</label
-            ><input
-              id="distance"
-              type="number"
-              min="0.3"
-              max="0.8"
-              step="0.05"
-              value="0.45"
-            />
-            <p class="note muted">
-              Measured from the car's camera to the object's centre. Success
-              allows ±8 cm and requires the car to face the object and stay
-              stopped.
-            </p>
-          </section>
-          <section class="section">
-            <h2>2. Train the policy</h2>
-            <p class="muted">
-              The car learns by trying actions in simulation. Training runs
-              locally on CPU.
-            </p>
-            <label for="steps">Practice steps</label
-            ><select id="steps">
-              <option value="6000">6,000 · first experiment</option>
-              <option value="12000">12,000</option>
-              <option value="24000">24,000</option>
-            </select>
-            <div class="controls">
-              <button id="train">Train a new policy</button
-              ><button id="cancel" class="secondary hidden">Stop</button>
-            </div>
-            <p class="note muted">
-              First use prepares the learning runtime. More practice does not
-              guarantee a better policy.
-            </p>
-            <label for="runs">Saved car experiments</label
-            ><select id="runs">
-              <option value="">No experiment selected</option>
-            </select>
-            <progress
-              id="progress"
-              value="0"
-              max="6000"
-              class="hidden"
-              aria-label="Training progress"
-            ></progress>
-            <p
-              id="training-status"
-              class="status"
-              role="status"
-              aria-live="polite"
-            >
-              Ready to train.
-            </p>
-            <div id="evaluation" class="metrics hidden">
-              <div>
-                <small>Before training</small>
-                <div id="before" class="metric">—</div>
-              </div>
-              <div>
-                <small>After training</small>
-                <div id="after" class="metric">—</div>
-              </div>
-            </div>
-            <details id="log-details" class="hidden">
-              <summary>Training log</summary>
-              <pre id="log"></pre>
-            </details>
-          </section>
-        </div>
-        <section class="panel" aria-label="Car test">
-          <div class="section">
-            <div class="test-header">
-              <div>
-                <h2>3. Test a fresh start</h2>
-                <p id="test-goal" class="muted">
-                  Train a policy to test its approach.
-                </p>
-              </div>
-              <span class="badge">Simulation</span>
-            </div>
-            <div class="inline">
-              <div>
-                <label for="test-seed">Starting position seed</label
-                ><input
-                  id="test-seed"
-                  type="number"
-                  min="300000"
-                  max="4294967295"
-                  step="1"
-                  value="300000"
-                />
-              </div>
-              <button id="preview" class="secondary">Preview start</button
-              ><button id="test" disabled>Test trained policy</button>
-            </div>
+      <section class="panel" id="application" aria-label="Toy car application">
+        <div class="section">
+          <div class="test-header">
+            <h2>Toy car</h2>
+            <span class="badge">Simulation</span>
           </div>
-          <canvas
-            id="scene"
-            width="760"
-            height="440"
-            role="img"
-            aria-label="Top view of the robot car, red target, stopping circle and recorded trajectory"
-          ></canvas>
-          <div class="viewer-bottom">
-            <img
-              id="camera"
-              class="camera"
-              alt="Front camera view used to locate the red object"
-            />
+          <form id="instruction-form" class="instruction-form">
             <div>
-              <div class="eyebrow">What the policy sees</div>
-              <p id="sensors" class="readout">Waiting for camera…</p>
-              <small
-                >Red-marker bearing and distance from the front camera.</small
-              >
+              <label for="instruction">Your instruction</label
+              ><input
+                id="instruction"
+                type="text"
+                maxlength="256"
+                value="Go to the red ball"
+                autocomplete="off"
+              />
             </div>
+            <button id="run-instruction" type="submit" disabled>
+              Run instruction
+            </button>
+            <button id="stop-car" type="button" disabled>Stop</button>
+          </form>
+          <div class="controls">
+            <button id="reset-car" class="secondary" disabled>
+              Reset scene</button
+            ><a id="live-recording" class="hidden">Download this attempt</a>
           </div>
-          <div class="test-result">
-            <p id="result" class="status" role="status" aria-live="polite">
-              The map is for inspection. The policy does not receive map
-              coordinates.
-            </p>
-            <div class="controls">
-              <button id="replay" class="secondary hidden">
-                Replay test · 5×</button
-              ><button id="finish" class="secondary hidden">
-                Show final state</button
-              ><a id="recording" class="hidden">Download recording</a>
-            </div>
-          </div>
-        </section>
-      </div>
-      <section class="panel hardware">
-        <div class="test-header">
-          <h2>4. Take the policy to a car</h2>
-          <span class="badge">Hardware test pending</span>
-        </div>
-        <p class="muted">
-          The exported policy uses the same bearing, distance and velocity units
-          as the simulation. A physical car needs a calibrated front camera, a
-          12 cm red target, and a two-wheel velocity controller. Connecting the
-          motor driver and testing real motion is the next hardware step.
-        </p>
-        <a id="export" class="button secondary" aria-disabled="true"
-          >Download trained policy</a
-        >
-        <a id="toy-export" class="button secondary" aria-disabled="true"
-          >Download voice-and-camera toy kit</a
-        >
-        <p class="note muted">
-          Say “go to the red ball” or “stop.” The toy kit accepts a voice WAV
-          and an image and previews wheel commands plus status. Its small
-          runtime targets Raspberry Pi; a physical Pi test is still pending.
-        </p>
-        <details>
-          <summary>Hardware interface and current limits</summary>
-          <p class="note">
-            The policy reads target visibility, bearing in radians and distance
-            in metres. It outputs forward speed in m/s and left-positive turn
-            rate in rad/s. The hardware bridge stops on lost or stale camera
-            input and has a separate obstacle-distance stop.
+          <p id="live-status" class="status" role="status" aria-live="polite">
+            Opening the simulation…
           </p>
-          <pre>
+          <p id="live-policy" class="note muted"></p>
+        </div>
+        <canvas
+          id="scene"
+          width="760"
+          height="440"
+          role="img"
+          aria-label="Top view of the robot car, red target, stopping circle and recorded trajectory"
+        ></canvas>
+        <div class="viewer-bottom">
+          <img
+            id="camera"
+            class="camera"
+            alt="Front camera view used to locate the red object"
+          />
+          <div>
+            <div class="eyebrow">What the policy sees</div>
+            <p id="sensors" class="readout">Waiting for camera…</p>
+            <small
+              >Red-marker bearing and distance from the front camera.</small
+            >
+          </div>
+        </div>
+      </section>
+      <details id="advanced-learning" class="advanced-learning">
+        <summary>Train, evaluate, or export a policy</summary>
+        <div class="layout">
+          <div class="panel">
+            <section class="section">
+              <h2>Define a training task</h2>
+              <p class="muted">
+                One two-wheel car and one red object. Stop in front of it
+                without touching it.
+              </p>
+              <label for="distance">Stopping distance · metres</label
+              ><input
+                id="distance"
+                type="number"
+                min="0.3"
+                max="0.8"
+                step="0.05"
+                value="0.45"
+              />
+              <p class="note muted">
+                Measured from the car's camera to the object's centre. Success
+                allows ±8 cm and requires the car to face the object and stay
+                stopped.
+              </p>
+            </section>
+            <section class="section">
+              <h2>Train with RoboPolicy</h2>
+              <p class="muted">
+                The car learns by trying actions in simulation. Training runs
+                locally on CPU.
+              </p>
+              <label for="steps">Practice steps</label
+              ><select id="steps">
+                <option value="6000">6,000 · first experiment</option>
+                <option value="12000">12,000</option>
+                <option value="24000">24,000</option>
+              </select>
+              <div class="controls">
+                <button id="train">Train a new policy</button
+                ><button id="cancel" class="secondary hidden">Stop</button>
+              </div>
+              <p class="note muted">
+                First use prepares the learning runtime. More practice does not
+                guarantee a better policy.
+              </p>
+              <label for="runs">Saved car experiments</label
+              ><select id="runs">
+                <option value="">No experiment selected</option>
+              </select>
+              <progress
+                id="progress"
+                value="0"
+                max="6000"
+                class="hidden"
+                aria-label="Training progress"
+              ></progress>
+              <p
+                id="training-status"
+                class="status"
+                role="status"
+                aria-live="polite"
+              >
+                Ready to train.
+              </p>
+              <div id="evaluation" class="metrics hidden">
+                <div>
+                  <small>Before training</small>
+                  <div id="before" class="metric">—</div>
+                </div>
+                <div>
+                  <small>After training</small>
+                  <div id="after" class="metric">—</div>
+                </div>
+              </div>
+              <details id="log-details" class="hidden">
+                <summary>Training log</summary>
+                <pre id="log"></pre>
+              </details>
+            </section>
+          </div>
+          <section class="panel" aria-label="Car test">
+            <div class="section">
+              <div class="test-header">
+                <div>
+                  <h2>Evaluate a trained policy</h2>
+                  <p id="test-goal" class="muted">
+                    Train a policy to test its approach.
+                  </p>
+                </div>
+                <span class="badge">Simulation</span>
+              </div>
+              <div class="inline">
+                <div>
+                  <label for="test-seed">Starting position seed</label
+                  ><input
+                    id="test-seed"
+                    type="number"
+                    min="300000"
+                    max="4294967295"
+                    step="1"
+                    value="300000"
+                  />
+                </div>
+                <button id="preview" class="secondary">Preview start</button
+                ><button id="test" disabled>Test trained policy</button>
+              </div>
+            </div>
+            <div class="test-result">
+              <p id="result" class="status" role="status" aria-live="polite">
+                The map is for inspection. The policy does not receive map
+                coordinates.
+              </p>
+              <div class="controls">
+                <button id="replay" class="secondary hidden">
+                  Replay test · 5×</button
+                ><button id="finish" class="secondary hidden">
+                  Show final state</button
+                ><a id="recording" class="hidden">Download recording</a>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="panel hardware">
+          <div class="test-header">
+            <h2>Export for a physical toy</h2>
+            <span class="badge">Hardware test pending</span>
+          </div>
+          <p class="muted">
+            The exported policy uses the same bearing, distance and velocity
+            units as the simulation. A physical car needs a calibrated front
+            camera, a 12 cm red target, and a two-wheel velocity controller.
+            Connecting the motor driver and testing real motion is the next
+            hardware step.
+          </p>
+          <a id="export" class="button secondary" aria-disabled="true"
+            >Download trained policy</a
+          >
+          <a id="toy-export" class="button secondary" aria-disabled="true"
+            >Download voice-and-camera toy kit</a
+          >
+          <p class="note muted">
+            Say “go to the red ball” or “stop.” The toy kit accepts a voice WAV
+            and an image and previews wheel commands plus status. Its small
+            runtime targets Raspberry Pi; a physical Pi test is still pending.
+          </p>
+          <details>
+            <summary>Hardware interface and current limits</summary>
+            <p class="note">
+              The policy reads target visibility, bearing in radians and
+              distance in metres. It outputs forward speed in m/s and
+              left-positive turn rate in rad/s. The hardware bridge stops on
+              lost or stale camera input and has a separate obstacle-distance
+              stop.
+            </p>
+            <pre>
 Camera → red-target detector → trained policy
        → velocity limits → calibrated motor driver → car
 
 Left wheel:  (forward − turn × track_width / 2) / wheel_radius
 Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
-          <p class="note muted">
-            This first simulator models planar wheel kinematics. It does not
-            model tyre slip, motor lag, lighting changes or contact dynamics.
-            The camera assumes one red target of known size. Physical
-            performance has not been verified.
-          </p>
-        </details>
-      </section>
+            <p class="note muted">
+              This first simulator models planar wheel kinematics. It does not
+              model tyre slip, motor lag, lighting changes or contact dynamics.
+              The camera assumes one red target of known size. Physical
+              performance has not been verified.
+            </p>
+          </details>
+        </section>
+      </details>
     </main>
     <script>
       const $ = (id) => document.getElementById(id);
@@ -612,9 +673,14 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
         return s;
       }
       function draw(frame, trail = []) {
-        const c = $("scene"),
-          ctx = c.getContext("2d"),
-          scale = 120;
+        const c = $("scene");
+        const width = Math.max(240, Math.round(c.clientWidth));
+        const height = width < 650 ? 320 : 440;
+        c.style.height = height + "px";
+        if (c.width !== width) c.width = width;
+        if (c.height !== height) c.height = height;
+        const ctx = c.getContext("2d"),
+          scale = Math.min((width - 80) / 2.8, (height - 80) / 2);
         const target = frame.target,
           points = [...trail.map((f) => f.position), [0, 0], target];
         const mid = [
@@ -823,11 +889,10 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
       };
       $("preview").onclick = async () => {
         try {
-          stopReplay();
-          draw(await api(`/api/car/preview?seed=${seed()}`));
+          await createApplication(selected || null);
           message(
             "result",
-            "Fresh starting position. Test the trained policy to see how it behaves.",
+            "Scene reset with the selected policy. Enter an instruction above, or evaluate a fresh start.",
           );
         } catch (e) {
           message("result", e.message, true);
@@ -835,6 +900,7 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
       };
       $("test").onclick = async () => {
         try {
+          await sendInstruction("stop");
           busy = true;
           enable(lastRun);
           stopReplay();
@@ -863,9 +929,110 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
         stopReplay();
         if (frames.length) draw(frames.at(-1), frames);
       };
+
+      let appSession,
+        appGeneration = 0,
+        appTimer,
+        appStepping = false,
+        trail = [];
+      function showApplication(state) {
+        appSession = state;
+        if (!trail.length || trail.at(-1).step !== state.frame.step)
+          trail.push(state.frame);
+        draw(state.frame, trail);
+        if ($("live-status").textContent !== state.message)
+          message(
+            "live-status",
+            state.message,
+            state.status === "error" ||
+              state.status === "unsupported_instruction",
+          );
+        $("live-policy").textContent =
+          `${state.policy.name} · ${state.policy.family} · planar simulation`;
+        for (const id of ["run-instruction", "stop-car", "reset-car"])
+          $(id).disabled = false;
+        $("live-recording").classList.toggle("hidden", state.frame.step === 0);
+        $("live-recording").href = `/api/car/sessions/${state.id}/recording`;
+      }
+      function haltTicks() {
+        clearInterval(appTimer);
+        appTimer = undefined;
+        appGeneration++;
+      }
+      function advanceApplication() {
+        clearInterval(appTimer);
+        appTimer = setInterval(async () => {
+          if (!appSession?.running || appStepping) return;
+          appStepping = true;
+          const identity = appSession.id,
+            generation = appGeneration;
+          try {
+            const state = await api(`/api/car/sessions/${identity}/step`, {});
+            if (generation === appGeneration && identity === appSession?.id) {
+              showApplication(state);
+              if (!state.running) haltTicks();
+            }
+          } catch (e) {
+            if (generation === appGeneration) {
+              haltTicks();
+              message("live-status", e.message, true);
+            }
+          } finally {
+            appStepping = false;
+          }
+        }, 100);
+      }
+      async function createApplication(run = null) {
+        haltTicks();
+        stopReplay();
+        for (const id of ["run-instruction", "stop-car", "reset-car"])
+          $(id).disabled = true;
+        if (appSession) {
+          const previous = appSession.id;
+          appSession = undefined;
+          await fetch(`/api/car/sessions/${previous}`, { method: "DELETE" });
+        }
+        const state = await api("/api/car/sessions", { seed: seed(), run });
+        trail = [];
+        showApplication(state);
+      }
+      async function sendInstruction(text) {
+        if (!appSession) return;
+        haltTicks();
+        stopReplay();
+        const identity = appSession.id;
+        const state = await api(`/api/car/sessions/${identity}/instruction`, {
+          text,
+        });
+        if (identity !== appSession?.id) return;
+        showApplication(state);
+        if (state.running) advanceApplication();
+      }
+      $("instruction-form").onsubmit = async (event) => {
+        event.preventDefault();
+        try {
+          await sendInstruction($("instruction").value);
+        } catch (e) {
+          message("live-status", e.message, true);
+        }
+      };
+      $("stop-car").onclick = async () => {
+        try {
+          await sendInstruction("stop");
+        } catch (e) {
+          message("live-status", e.message, true);
+        }
+      };
+      $("reset-car").onclick = async () => {
+        try {
+          await createApplication();
+        } catch (e) {
+          message("live-status", e.message, true);
+        }
+      };
       async function boot() {
         try {
-          draw(await api("/api/car/preview"));
+          await createApplication();
           await history();
           await refresh();
           polling = setInterval(refresh, 2000);
@@ -873,7 +1040,19 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
           message("training-status", e.message, true);
         }
       }
+      addEventListener("resize", () => {
+        if (appSession && !busy && !animation) draw(appSession.frame, trail);
+      });
+      addEventListener("pageshow", (event) => {
+        if (event.persisted) boot();
+      });
       addEventListener("pagehide", () => {
+        if (appSession)
+          fetch(`/api/car/sessions/${appSession.id}`, {
+            method: "DELETE",
+            keepalive: true,
+          }).catch(() => {});
+        haltTicks();
         clearInterval(polling);
         stopReplay();
       });

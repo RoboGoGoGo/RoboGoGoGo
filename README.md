@@ -1,14 +1,19 @@
 # RoboGoGoGo
 
-**Teach a robot car to approach an object: define the task, train with RoboPolicy,
-and test the saved policy in RoboGoGoGo.** The first task is one two-wheel car
-approaching a red marker and stopping in front of it. The same measured inputs
-and velocity commands form the physical-car interface; hardware trials remain pending.
+**RoboGoGoGo runs robot applications in simulation: enter an instruction and
+watch the robot act.** The first application is a toy car approaching a red
+ball. It opens with a qualified trained starter; users can run an instruction
+immediately, stop the moving simulation, reset the scene and inspect recordings.
 
 Run `./robogogogo` and open **http://127.0.0.1:8765/**. The car page lets you
-choose a stopping distance, start CPU learning, test a fresh starting position,
-replay its camera and trajectory, and download the policy and recording.
+enter “go to the red ball” or “stop” and watch the camera and live trajectory.
+Training, evaluation and export remain under the advanced controls.
 [Car workflow and hardware boundary](docs/car-approach.md).
+
+RoboPolicy supplies the ML/AI and learning behind applications. Each application
+binds observations, instructions and actions to a compatible policy. The
+simulation executes the shared policy interface; the present car uses SAC.
+Other methods need their own qualified binding and evidence.
 
 The first [voice-and-camera toy](docs/toy-car.md) adds “go to the red ball” and
 “stop,” with a lightweight export for Raspberry Pi preparation. Training stays
@@ -47,7 +52,7 @@ This README describes the current source checkout. The **v0.20.0 release tag
 predates the native simulator expansion**; use the checkout for these additions.
 Keep the Git revision with experiments that must be reproduced.
 
-The launcher opens the **car learning loop**. The following advanced workflows
+The launcher opens the **instruction-driven toy application**. The following advanced workflows
 remain available through **Advanced workbench**. Existing
 workbench, draft and run links keep their saved configuration.
 

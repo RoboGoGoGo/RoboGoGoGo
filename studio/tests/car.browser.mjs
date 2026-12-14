@@ -22,9 +22,12 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(base + "/");
   await page
-    .getByRole("heading", { name: "Teach a car to approach an object." })
+    .getByRole("heading", { name: "Tell the toy car what to do." })
     .waitFor();
   assert.equal(new URL(page.url()).pathname, "/car/");
+  await page
+    .locator("#advanced-learning")
+    .evaluate((element) => (element.open = true));
   if (!process.env.ROBOGOGOGO_CAR_SKIP_TRAIN) {
     const previous = await page.locator("#runs").inputValue();
     await page

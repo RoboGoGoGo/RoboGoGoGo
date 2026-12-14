@@ -77,8 +77,8 @@ class CarSession:
             self.instruction = text
             self.running = False
             if command != "approach":
-                self.status = "stopped" if command == "stop" else "unsupported_instruction"
-                self.message = (
+                status = "stopped" if command == "stop" else "unsupported_instruction"
+                message = (
                     "Stopped. Enter an approach instruction to continue."
                     if command == "stop"
                     else "This toy understands “go to the red ball” and “stop”. The car is stopped."
@@ -87,6 +87,7 @@ class CarSession:
                     self._append([0.0, 0.0])
                 else:
                     self.environment.last_action[:] = 0
+                self.status, self.message = status, message
             elif self.environment.done:
                 self.message = "This attempt has ended. Reset the scene for a new instruction."
             else:

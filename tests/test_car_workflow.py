@@ -20,7 +20,7 @@ def test_car_workflow_and_recording(tmp_path, monkeypatch):
     app = create_app(workspace=tmp_path / "jobs")
     with TestClient(app) as client:
         assert client.get("/", follow_redirects=False).headers["location"] == "/car/"
-        assert "Teach a car" in client.get("/car/").text
+        assert "Tell the toy car" in client.get("/car/").text
         assert client.get("/api/car/preview").json()["sensors"][0] == 1
         run = client.post("/api/car/train", json={"stop_distance": 0.45, "steps": 6000}).json()
         identity = run["id"]

@@ -1,8 +1,11 @@
 # One car, one object, one complete loop
 
-The task is **approach the red object and stop in front of it**. RoboGoGoGo
-defines and runs the task. RoboPolicy learns the policy. The user tests the
-saved policy in RoboGoGoGo and exports it for the same physical interface.
+RoboGoGoGo is the simulation environment for robot applications. The first
+application lets a user **enter an instruction and watch a toy car approach
+the red ball**. RoboPolicy owns the learning and ML/AI components used by the
+application. Its methods can include reinforcement learning, imitation,
+world models, planning and multimodal policies, qualified through compatible
+observation/action bindings. This first application uses the existing SAC actor.
 
 The first toy extension takes a short voice command and a camera image and
 outputs wheel commands plus status. [Voice-and-camera toy kit](toy-car.md).
@@ -11,15 +14,23 @@ outputs wheel commands plus status. [Voice-and-camera toy kit](toy-car.md).
 
 Run `./robogogogo` and open http://127.0.0.1:8765/. The default page is `/car/`.
 
-1. Choose a stopping distance between 0.30 and 0.80 metres.
-2. Click **Train a new policy**. First use prepares a separate CPU runtime with
+1. Enter **Go to the red ball** and click **Run instruction**. The bundled,
+   trained actor runs immediately; first use does not require training a model.
+2. Watch the actual simulation advance and its front camera update. **Stop**
+   halts the active simulation. Unknown instructions also halt it and show the
+   supported commands. The first task supports approach and stop instructions.
+3. **Reset scene** starts a fresh application session. **Download this attempt**
+   retains the native camera/state/action recording and instruction log.
+4. Open **Train, evaluate, or export a policy** for model development. Choose a
+   stopping distance between 0.30 and 0.80 metres and click **Train a new policy**.
+   First training use prepares a separate CPU runtime with
    Torch, Stable-Baselines3 and Gymnasium. No manipulation simulator is required.
-3. Inspect before/after success counts. These ten development starts are used
+5. Inspect before/after success counts. These ten development starts are used
    during training; they are not a final generalization result.
-4. Choose a starting-position seed of 300000 or greater and click
+6. Choose a starting-position seed of 300000 or greater and click
    **Test trained policy**. Inspect the camera, trajectory and outcome; download
    the native episode ZIP to retain the attempt.
-5. Download `car-policy.json` for hardware preparation. The policy retains its
+7. Download `car-policy.json` for hardware preparation. The policy retains its
    own stopping distance even if a later task uses a different distance.
 
 The default is 6,000 SAC interactions, training seed 11, a two-layer 64-unit
@@ -29,6 +40,21 @@ perception is a fixed detector, not learned visual recognition. The other
 workbench tools remain accessible through **Advanced workbench**.
 
 ## Task and measurements
+
+The live session calls the existing `Policy.act(observation, instruction=...)`
+contract each control interval. The application and simulator do not prescribe
+a neural architecture. A compatible policy can use one or multiple models;
+qualification still requires the declared cameras, state, action units and
+task evidence. The shipped actor is `workflows/car-starter.json`, with exact
+identity `3b84de67c16e8754e8e928e1117e8a10ea6e4c945c7f60d106578ee3552ad20d`.
+It is the previously evaluated 6,000-step actor, not a scripted motion example.
+Application episodes retain instruction events, seed and policy identity.
+
+[Application-first qualification](validation/application-first-v1.json) checks
+first launch without training, incremental movement, stop, unsupported instructions,
+reset, native arrival, recording download, alternate policy calls and mobile layout.
+The built wheel includes the application and exact starter actor. Run its browser
+check from `studio/` against a disposable app using `npm run test:application`.
 
 The car starts 0.9–2.5 metres from a single 12 cm red target, with a heading
 offset up to 0.6 radians. A pinhole camera supplies RGB. The detector estimates
