@@ -10,6 +10,11 @@ choose a stopping distance, start CPU learning, test a fresh starting position,
 replay its camera and trajectory, and download the policy and recording.
 [Car workflow and hardware boundary](docs/car-approach.md).
 
+The first [voice-and-camera toy](docs/toy-car.md) adds “go to the red ball” and
+“stop,” with a lightweight export for Raspberry Pi preparation. Training stays
+on the computer; the toy's actor uses NumPy/Pillow, with optional offline speech.
+Pi hardware qualification is pending.
+
 The advanced workbench continues to run robot policies in native simulation
 and preserve synchronized camera, state, action and outcome recordings.
 

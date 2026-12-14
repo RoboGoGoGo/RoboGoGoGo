@@ -101,6 +101,17 @@ try {
   const policy = JSON.parse(await readFile(await download.path(), "utf8"));
   assert.equal(policy.policy_sha256, tested[0].policy_sha256);
   assert.equal(policy.schema, "robogogogo-car-policy-v1");
+  const [toyDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page
+      .getByRole("link", {
+        name: "Download voice-and-camera toy kit",
+        exact: true,
+      })
+      .click(),
+  ]);
+  assert.equal(toyDownload.suggestedFilename(), "robogogogo-toy.zip");
+  assert((await readFile(await toyDownload.path())).length > 1000);
   await page.screenshot({
     path: dirname(output) + "/desktop.png",
     fullPage: true,

@@ -534,6 +534,14 @@
         <a id="export" class="button secondary" aria-disabled="true"
           >Download trained policy</a
         >
+        <a id="toy-export" class="button secondary" aria-disabled="true"
+          >Download voice-and-camera toy kit</a
+        >
+        <p class="note muted">
+          Say “go to the red ball” or “stop.” The toy kit accepts a voice WAV
+          and an image and previews wheel commands plus status. Its small
+          runtime targets Raspberry Pi; a physical Pi test is still pending.
+        </p>
         <details>
           <summary>Hardware interface and current limits</summary>
           <p class="note">
@@ -706,6 +714,9 @@ Right wheel: (forward + turn × track_width / 2) / wheel_radius</pre>
         const ready = run?.status === "completed";
         $("test").disabled = !ready || busy;
         $("export").setAttribute("aria-disabled", String(!ready));
+        $("toy-export").setAttribute("aria-disabled", String(!ready));
+        if (ready) $("toy-export").href = `/api/car/runs/${run.id}/toy`;
+        else $("toy-export").removeAttribute("href");
         if (ready) $("export").href = `/api/car/runs/${run.id}/policy`;
         else $("export").removeAttribute("href");
         $("test-goal").textContent = run

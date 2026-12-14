@@ -1,6 +1,8 @@
 """Car-only browser handoff, persistent tests and export identity."""
 
+import io
 import json
+import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -55,6 +57,12 @@ def test_car_workflow_and_recording(tmp_path, monkeypatch):
         path.write_bytes(recording.content)
         assert Episode(path).summary()["success"] is result["success"]
         assert client.get(f"/api/car/runs/{identity}/policy").json() == value
+        bundle = client.get(f"/api/car/runs/{identity}/toy")
+        assert bundle.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(bundle.content)) as archive:
+            assert json.loads(archive.read("car-policy.json")) == value
+            assert "vosk==0.3.45" in archive.read("requirements-voice.txt").decode()
+            assert "robogogogo_toy/toy_car.py" in archive.namelist()
         value["stop_distance_m"] = 0.8
         model.write_text(json.dumps(value))
         assert client.get(f"/api/car/runs/{identity}/policy").status_code == 409

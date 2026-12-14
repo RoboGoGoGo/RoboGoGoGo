@@ -1,11 +1,14 @@
 """The focused idea → car policy → user test workflow, using existing learner jobs."""
 
+import io
 import json
+import tempfile
 import uuid
+import zipfile
 from pathlib import Path
 
 from fastapi import HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..car import CarEnvironment, task_config
@@ -105,6 +108,31 @@ def install(app, workspace, online_training):
         except (ValueError, KeyError, OSError) as error:
             raise HTTPException(409, str(error)) from error
         return FileResponse(path, filename="car-policy.json", media_type="application/json")
+
+    @app.get("/api/car/runs/{identity}/toy")
+    def toy(identity: str, request: Request):
+        from ..toy_bundle import export
+
+        jobs, value = car_run(request, identity)
+        policy = jobs.root / identity / "car-policy.json"
+        if value["status"] != "completed" or not policy.is_file():
+            raise HTTPException(409, "Finish training before exporting the toy runtime")
+        try:
+            with tempfile.TemporaryDirectory(prefix="robogogogo-toy-") as temporary:
+                directory = Path(temporary) / "toy"
+                export(policy, directory)
+                data = io.BytesIO()
+                with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for path in sorted(directory.rglob("*")):
+                        if path.is_file():
+                            archive.write(path, path.relative_to(directory))
+            return Response(
+                data.getvalue(),
+                media_type="application/zip",
+                headers={"Content-Disposition": 'attachment; filename="robogogogo-toy.zip"'},
+            )
+        except (ValueError, KeyError, OSError) as error:
+            raise HTTPException(409, str(error)) from error
 
     @app.post("/api/car/test")
     def test(value: Test, request: Request):

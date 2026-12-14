@@ -4,6 +4,9 @@ The task is **approach the red object and stop in front of it**. RoboGoGoGo
 defines and runs the task. RoboPolicy learns the policy. The user tests the
 saved policy in RoboGoGoGo and exports it for the same physical interface.
 
+The first toy extension takes a short voice command and a camera image and
+outputs wheel commands plus status. [Voice-and-camera toy kit](toy-car.md).
+
 ## Use the browser
 
 Run `./robogogogo` and open http://127.0.0.1:8765/. The default page is `/car/`.
