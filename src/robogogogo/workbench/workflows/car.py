@@ -29,6 +29,17 @@ class Test(BaseModel):
     seed: int = Field(default=300000, ge=300000, le=2**32 - 1)
 
 
+class Application(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    seed: int = Field(default=300000, ge=300000, le=2**32 - 1)
+    run: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
+class Instruction(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    text: str = Field(min_length=1, max_length=256)
+
+
 def install(app, workspace, online_training):
     root = Path(workspace).resolve().parent
 
@@ -43,6 +54,75 @@ def install(app, workspace, online_training):
         if value["request"]["environment"]["backend"] != "car":
             raise HTTPException(404, "Car run not found")
         return jobs, value
+
+    def applications(request):
+        from ..car_application import CarApplications
+
+        if request.app.state.car_applications is None:
+            # Reuse the workbench's manager lock for lazy initialization.
+            with request.app.state.jobs.lock:
+                if request.app.state.car_applications is None:
+                    request.app.state.car_applications = CarApplications(root / "car-applications")
+        return request.app.state.car_applications
+
+    def session(request, identity):
+        try:
+            return applications(request).get(identity)
+        except KeyError:
+            raise HTTPException(404, "Toy application session not found") from None
+
+    @app.post("/api/car/sessions", status_code=201)
+    def open_application(value: Application, request: Request):
+        try:
+            if value.run is None:
+                path = Path(__file__).with_name("car-starter.json")
+                origin, name = "bundled", "Trained starter"
+            else:
+                jobs, saved = car_run(request, value.run)
+                if saved["status"] != "completed":
+                    raise HTTPException(409, "Finish training before running this policy")
+                path = jobs.root / value.run / "car-policy.json"
+                origin, name = "workspace", "Your trained policy"
+            policy = CarPolicy.load(path)
+            metadata = {
+                "name": name,
+                "family": "SAC",
+                "origin": origin,
+                "policy_sha256": policy.value["policy_sha256"],
+                "checkpoint_sha256": policy.value["checkpoint_sha256"],
+            }
+            return applications(request).create(policy.config, policy, metadata, value.seed)
+        except (ValueError, KeyError, OSError) as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/car/sessions/{identity}/instruction")
+    def instruct(identity: str, value: Instruction, request: Request):
+        try:
+            return session(request, identity).command(value.text)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+
+    @app.post("/api/car/sessions/{identity}/step")
+    def step_application(identity: str, request: Request):
+        try:
+            return session(request, identity).step()
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+
+    @app.delete("/api/car/sessions/{identity}")
+    def close_application(identity: str, request: Request):
+        session(request, identity)
+        applications(request).remove(identity)
+        return {"closed": True}
+
+    @app.get("/api/car/sessions/{identity}/recording")
+    def application_recording(identity: str, request: Request):
+        try:
+            return FileResponse(
+                session(request, identity).recording(), filename="toy-car-episode.zip"
+            )
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
 
     @app.get("/car/", include_in_schema=False)
     def page():

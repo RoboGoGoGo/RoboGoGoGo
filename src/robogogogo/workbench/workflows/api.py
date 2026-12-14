@@ -37,9 +37,12 @@ def create_app(*, workspace, checkout=None, static=None):
         app.state.jobs = JobManager(workspace, checkout=checkout)
         app.state.evaluations = EvaluationManager(app.state.jobs)
         app.state.online_training = None
+        app.state.car_applications = None
         try:
             yield
         finally:
+            if app.state.car_applications is not None:
+                app.state.car_applications.close()
             if app.state.online_training is not None:
                 app.state.online_training.close()
             app.state.evaluations.close()
