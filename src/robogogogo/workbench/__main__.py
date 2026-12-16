@@ -279,12 +279,12 @@ def main(argv=None):
                     else None,
                 }
             if args.images_dir is not None:
-                from PIL import Image
+                from .rgb_png import encode
 
                 images = episode.images(args.frame if args.frame is not None else 0)
                 args.images_dir.mkdir(parents=True, exist_ok=False)
                 for index, image in enumerate(images.values()):
-                    Image.fromarray(image).save(args.images_dir / f"camera-{index}.png")
+                    (args.images_dir / f"camera-{index}.png").write_bytes(encode(image))
         elif args.command == "report":
             from .report import create_report
 

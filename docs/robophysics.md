@@ -1,14 +1,17 @@
 # Run a RoboPhysics environment
 
-Use Python 3.12 in a checkout. Install the optional backend in the interpreter
-that launches the workbench. The backend uses the same interpreter for
-workflow jobs. CPU execution needs no external simulator or GPU.
+Use Python 3.12 in a checkout. RoboPhysics is the sole required runtime package.
+It supplies NumPy. The default install uses a pinned GitHub revision over HTTPS.
+The core supports command-line simulation, recording, inspection, workflow
+execution and replay without the browser, SDK, JAX, Pillow or another simulator.
+Use `python -m pip install -e '.[app]'` to include the browser application.
+The legacy `physics` extra remains valid and adds no packages.
 
 ```sh
-python -m pip install -e '.[physics]'
-python -m robogogogo.workbench.robophysics_backend example station station.json
+python -m pip install -e .
+robogogogo physics example station station.json
 python -m robogogogo integrations check-environment --config station.json --output runs/station-check --steps 8
-python -m robogogogo.workbench.robophysics_backend replay runs/station-check/episode.zip
+robogogogo physics replay runs/station-check/episode.zip
 python -m robogogogo.workbench workflow examples/integrations/robophysics/workflow.json --workspace runs/push
 ```
 
@@ -22,11 +25,23 @@ For CUDA install `'.[physics-cuda]'` and add `--device cuda` to the example
 command. CUDA graph setup has a cost. For many parallel worlds use the
 RoboScenario batch collector or RoboPhysics TaskBatch directly.
 
+## Offline wheel installation
+
+In a clean environment with local copies of NumPy, RoboPhysics 0.2.1 and
+this wheel, run the following from the wheel directory. The second command
+avoids fetching Git dependencies. The check verifies the installed requirements.
+
+```sh
+python -m pip install --no-index --find-links . robophysics==0.2.1
+python -m pip install --no-index --no-deps robogogogo-*.whl
+python -m pip check
+```
+
 ## Share a scene
 
 Export `push` or `station` with the example command and pass the JSON unchanged
 to RoboScenario. The task declares the camera list, image size, control rate,
-horizon and instruction. The [RoboPhysics scene](https://github.com/RoboGoGoGo/RoboPhysics/blob/07cb881a91f06a5851cbb344da181923d38ac592/docs/tasks.md)
+horizon and instruction. The [RoboPhysics scene](https://github.com/RoboGoGoGo/RoboPhysics/blob/f1aaf3dd4203e03840d701dd178e1fe19469f3c6/docs/tasks.md)
 in `kwargs.scene` defines the physical robot, objects, sensors, bounds and
 optional target. The only other backend option is `kwargs.device`. Set
 `cameras` to an empty list to run without rendering.

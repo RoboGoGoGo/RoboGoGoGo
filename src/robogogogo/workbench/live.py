@@ -1,15 +1,14 @@
 """Atomic, bounded camera/state updates from native simulation processes."""
 
 import base64
-import io
 import json
 import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from .evaluation import evaluation_scope
+from .rgb_png import preview
 
 
 class ScenePublisher:
@@ -78,11 +77,8 @@ def scene_packet(
     observation.validate(spec)
     images = {}
     for camera, pixels in observation.images.items():
-        picture = Image.fromarray(pixels)
-        picture.thumbnail((640, 640))
-        buffer = io.BytesIO()
-        picture.save(buffer, format="JPEG", quality=86)
-        images[camera] = "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
+        mime, preview_bytes = preview(pixels)
+        images[camera] = f"data:image/{mime};base64," + base64.b64encode(preview_bytes).decode()
     payload = dict(
         schema="robogogogo-live-scene-v1",
         phase=phase,

@@ -6,7 +6,11 @@ from importlib import import_module, metadata, util
 # These optional backends share the application interpreter with external plugins.
 APPLICATION_BACKENDS = {"robophysics"}
 BUILTINS = {
-    "robophysics": ("robophysics", "robogogogo.workbench.robophysics_backend", "PhysicsEnvironment"),
+    "robophysics": (
+        "robophysics",
+        "robogogogo.workbench.robophysics_backend",
+        "PhysicsEnvironment",
+    ),
     "car": ("mujoco", "robogogogo.workbench.car", "CarEnvironment"),
     "playground": (
         "mujoco_playground",
@@ -77,7 +81,7 @@ def make_environment(config):
         package, module, name = BUILTINS[config.backend]
         if util.find_spec(package) is None:
             if config.backend == "robophysics":
-                raise ImportError("Install the physics extra in the workbench environment")
+                raise ImportError("Install RoboPhysics in the workbench environment")
             if config.backend == "raisim":
                 from .raisim_backend import SETUP_MESSAGE
 

@@ -10,42 +10,43 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "src/robogogogo/_vendor/tdmpc2/LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@fdb4df18319c23e00d39438b8c8164bdf9292d25#subdirectory=packages/robogogogo-sdk"]
+dependencies = ["robophysics @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@f1aaf3dd4203e03840d701dd178e1fe19469f3c6"]
 
 [project.optional-dependencies]
-physics = ["robophysics @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@07cb881a91f06a5851cbb344da181923d38ac592"]
-physics-cuda = ["robophysics[cuda] @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@07cb881a91f06a5851cbb344da181923d38ac592"]
-car-learning = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "mujoco==3.3.7", "numpy==1.26.4", "safetensors>=0.5,<1"]
+physics = []
+app = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@fdb4df18319c23e00d39438b8c8164bdf9292d25#subdirectory=packages/robogogogo-sdk"]
+physics-cuda = ["robophysics[cuda] @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@f1aaf3dd4203e03840d701dd178e1fe19469f3c6"]
+car-learning = ["robogogogo[app]", "torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "mujoco==3.3.7", "numpy==1.26.4", "safetensors>=0.5,<1"]
 model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]
-online-rl = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
-robomimic = ["robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "setuptools>=77,<81", "safetensors>=0.5,<1"]
-diffusion-toolhang = [
+online-rl = ["robogogogo[app]", "torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
+robomimic = ["robogogogo[app]", "robomimic @ git+https://github.com/ARISE-Initiative/robomimic.git@ae5799f0fae05c4559ee1f9645b0f77eb5251929", "robosuite==1.5.1", "mujoco==3.3.7", "gymnasium>=1.1,<2", "torch==2.7.1", "torchvision==0.22.1", "cmake>=3.22,<4", "setuptools>=77,<81", "safetensors>=0.5,<1"]
+diffusion-toolhang = ["robogogogo[app]",
   "diffusion-policy @ git+https://github.com/real-stanford/diffusion_policy.git@5ba07ac6661db573af695b419a7947ecb704690f",
   "robosuite==1.4.1", "mujoco==3.3.7", "numpy==1.26.4", "torch==2.7.1",
   "diffusers==0.11.1", "huggingface-hub==0.25.2", "omegaconf==2.3.0", "dill==0.3.8",
   "einops==0.8.1", "zarr>=2.18,<3", "safetensors>=0.4,<1", "scipy==1.17.1",
 ]
-dev = ["pytest>=8", "httpx>=0.28,<1", "ruff>=0.11,<1", "build>=1.2,<2"]
-perception = ["opencv-python-headless>=4.10,<5"]
-ufactory = ["panda-gym==3.0.7", "pybullet==3.2.7", "torch==2.7.1", "huggingface-hub>=0.34,<1", "numpy>=1.26,<2"]
-sb3-panda = ["panda-gym==3.0.7", "pybullet==3.2.7", "gymnasium==1.2.3", "stable-baselines3==2.7.0", "sb3-contrib==2.7.0", "torch==2.13.0", "numpy==1.26.4", "safetensors>=0.5,<1", "huggingface-hub>=0.34,<1"]
-playground = ["playground==1.1.0", "torch==2.8.0", "mujoco==4.0.0", "mujoco-warp==4.0.0"]
-genesis = ["genesis-world==1.5.0", "torch==2.8.0"]
-dm-control = ["dm-control==1.0.53", "mujoco==4.1.0"]
-metaworld = ["metaworld==3.1.2", "mujoco==3.3.0", "packaging>=24"]
-gym-robotics = ["gymnasium-robotics==1.4.2", "mujoco==3.3.7"]
-workbench = ["robosuite==1.5.2", "mujoco==3.3.7", "gymnasium>=1.1.1,<2", "certifi>=2024"]
-libero = ["hf-libero==0.1.5", "mujoco==3.3.7", "numpy==1.26.4"]
-maniskill = ["mani-skill==3.0.1", "torch==2.7.1"]
-robocasa = [
+dev = ["robogogogo[app]", "pytest>=8", "httpx>=0.28,<1", "ruff>=0.11,<1", "build>=1.2,<2"]
+perception = ["robogogogo[app]", "opencv-python-headless>=4.10,<5"]
+ufactory = ["robogogogo[app]", "panda-gym==3.0.7", "pybullet==3.2.7", "torch==2.7.1", "huggingface-hub>=0.34,<1", "numpy>=1.26,<2"]
+sb3-panda = ["robogogogo[app]", "panda-gym==3.0.7", "pybullet==3.2.7", "gymnasium==1.2.3", "stable-baselines3==2.7.0", "sb3-contrib==2.7.0", "torch==2.13.0", "numpy==1.26.4", "safetensors>=0.5,<1", "huggingface-hub>=0.34,<1"]
+playground = ["robogogogo[app]", "playground==1.1.0", "torch==2.8.0", "mujoco==4.0.0", "mujoco-warp==4.0.0"]
+genesis = ["robogogogo[app]", "genesis-world==1.5.0", "torch==2.8.0"]
+dm-control = ["robogogogo[app]", "dm-control==1.0.53", "mujoco==4.1.0"]
+metaworld = ["robogogogo[app]", "metaworld==3.1.2", "mujoco==3.3.0", "packaging>=24"]
+gym-robotics = ["robogogogo[app]", "gymnasium-robotics==1.4.2", "mujoco==3.3.7"]
+workbench = ["robogogogo[app]", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium>=1.1.1,<2", "certifi>=2024"]
+libero = ["robogogogo[app]", "hf-libero==0.1.5", "mujoco==3.3.7", "numpy==1.26.4"]
+maniskill = ["robogogogo[app]", "mani-skill==3.0.1", "torch==2.7.1"]
+robocasa = ["robogogogo[app]",
   "robocasa @ git+https://github.com/robocasa/robocasa.git@e1e5355827e76b937255d252d053017e9a225bbd",
   "robosuite @ git+https://github.com/ARISE-Initiative/robosuite.git@5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
 ]
-harness = ["vla-eval==0.9.0"]
-openvla = ["torch==2.7.1", "torchvision==0.22.1", "transformers==4.40.1", "timm==0.9.10", "accelerate>=0.26,<1", "tensorflow-cpu==2.18.0; sys_platform != 'darwin'", "tensorflow==2.18.0; sys_platform == 'darwin'", "sentencepiece>=0.1.99,<0.3"]
-lerobot = ["lerobot[dataset]==0.7.0"]
-pi05-lerobot = ["lerobot[pi]==0.7.0", "transformers==5.22.2", "torch==2.14.1", "torchvision==0.29.1", "setuptools>=84.1.0"]
-vla-lerobot = ["lerobot[smolvla,pi]==0.7.0", "transformers==5.22.2", "torch==2.7.1", "torchvision==0.22.1"]
+harness = ["robogogogo[app]", "vla-eval==0.9.0"]
+openvla = ["robogogogo[app]", "torch==2.7.1", "torchvision==0.22.1", "transformers==4.40.1", "timm==0.9.10", "accelerate>=0.26,<1", "tensorflow-cpu==2.18.0; sys_platform != 'darwin'", "tensorflow==2.18.0; sys_platform == 'darwin'", "sentencepiece>=0.1.99,<0.3"]
+lerobot = ["robogogogo[app]", "lerobot[dataset]==0.7.0"]
+pi05-lerobot = ["robogogogo[app]", "lerobot[pi]==0.7.0", "transformers==5.22.2", "torch==2.14.1", "torchvision==0.29.1", "setuptools>=84.1.0"]
+vla-lerobot = ["robogogogo[app]", "lerobot[smolvla,pi]==0.7.0", "transformers==5.22.2", "torch==2.7.1", "torchvision==0.22.1"]
 
 [project.scripts]
 robogogogo = "robogogogo.__main__:main"

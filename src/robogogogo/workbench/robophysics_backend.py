@@ -2,59 +2,11 @@
 
 import argparse
 import json
-from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
 
 from .contracts import EnvironmentSpec, Observation, StepResult
-
-
-def make_batch(config, size, seed):
-    from robophysics.tasks import TaskBatch
-
-    if (
-        config.backend != "robophysics"
-        or "scene" not in config.kwargs
-        or config.kwargs.keys() - {"scene", "device"}
-    ):
-        raise ValueError("Expected robophysics with kwargs.scene and optional device")
-    if config.robots:
-        raise ValueError("Define the robot in scene.model")
-    return TaskBatch(
-        config.kwargs["scene"],
-        size,
-        control_hz=config.control_hz,
-        device=config.kwargs.get("device", "cpu"),
-        seed=seed,
-    )
-
-
-def environment_spec(config, batch):
-    versions = {"numpy": np.__version__}
-    if batch.device == "cuda":
-        versions["torch"] = version("torch")
-    return EnvironmentSpec(
-        config=config,
-        backend_version=version("robophysics"),
-        state_names=batch.state_names,
-        action_names=batch.action_names,
-        action_low=batch.low,
-        action_high=batch.high,
-        action_semantics={"representation": "physical controls", "units": list(batch.units)},
-        camera_shapes={k: (*config.camera_size, 3) for k in config.cameras},
-        runtime_versions=versions,
-        task_metadata={
-            "scene_sha256": batch.scene_id,
-            "model_id": batch.world.model_id,
-            "device": batch.device,
-            "goal": batch.goal,
-        },
-    )
-
-
-def host(value):
-    return value.cpu().numpy() if hasattr(value, "cpu") else value
 
 
 class PhysicsEnvironment:
@@ -67,16 +19,21 @@ class PhysicsEnvironment:
         self.cameras = {}
 
     def reset(self, seed):
+        from robophysics.task_config import TaskConfig
+
         self.close()
-        batch = make_batch(self.config, 1, seed)
+        task = TaskConfig.from_dict(self.config.to_dict())
+        batch, description = task.build(seed=seed)
         self.cameras = {
             name: batch.camera(name, *self.config.camera_size) for name in self.config.cameras
         }
-        self.spec = environment_spec(self.config, batch)
+        self.spec = EnvironmentSpec.from_dict(description)
         self.batch = batch
         return self._observation(batch.observe())
 
     def _observation(self, state):
+        from robophysics.task_config import host
+
         images = {name: camera.render(lane=0).rgb for name, camera in self.cameras.items()}
         obs = Observation(
             host(state)[0].copy(), images, self.batch.suite.sample / self.config.control_hz
@@ -106,7 +63,13 @@ def replay(path):
     env = PhysicsEnvironment(episode.spec.config)
     try:
         obs = env.reset(episode.manifest["seed"])
-        if env.spec != episode.spec:
+        recorded = episode.spec
+        # The standalone task envelope was added in 0.2.1 with unchanged dynamics.
+        if (recorded.backend_version, env.spec.backend_version) == ("0.2.0", "0.2.1"):
+            from dataclasses import replace
+
+            recorded = replace(recorded, backend_version=env.spec.backend_version)
+        if env.spec != recorded:
             raise ValueError("Environment model, runtime or contract changed")
         data = episode.data
         for i in range(episode.steps + 1):
@@ -136,7 +99,7 @@ def replay(path):
         env.close()
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     example_parser = commands.add_parser("example")
@@ -144,7 +107,7 @@ def main():
     example_parser.add_argument("path", type=Path)
     example_parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     commands.add_parser("replay").add_argument("path", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "replay":
         print(json.dumps(replay(args.path)))
     else:

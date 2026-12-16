@@ -4,7 +4,24 @@ RoboGoGoGo runs robot policies in simulation and records their observations,
 actions and outcomes. The current application focuses on **Franka Panda in
 LIBERO**, with scene and wrist cameras and native pose control.
 
-## Run
+## Run with RoboPhysics
+
+The base package requires only RoboPhysics, which installs NumPy. Use Python
+3.12 and Git to install the pinned RoboPhysics revision over HTTPS. Run
+these commands from the checkout for a headless simulation and replay.
+
+```sh
+python -m pip install -e .
+robogogogo physics example push push.json
+robogogogo run --config push.json --seed 0 --output runs/push
+robogogogo physics replay runs/push/task-000-seed-0.zip
+```
+
+See the [physics guide](docs/robophysics.md) for shared scenes, CUDA and
+offline installation. The browser and legacy integrations use the optional
+`app` dependencies. The checkout launcher prepares these when opening the UI.
+
+## Run the browser application
 
 Use Python 3.12 or 3.13:
 

@@ -405,7 +405,7 @@ class JobManager:
             provider = providers().get(backend)
             if backend in APPLICATION_BACKENDS:
                 if not provider["installed"]:
-                    raise ValueError(f"Install the physics extra for backend: {backend}")
+                    raise ValueError(f"Install RoboPhysics for backend: {backend}")
                 return
             if provider is None or provider["kind"] != "plugin":
                 raise ValueError(f"Install the environment adapter for backend: {backend}")

@@ -2,7 +2,6 @@
 
 import base64
 import importlib
-import io
 import json
 import queue
 import subprocess
@@ -10,7 +9,8 @@ import threading
 import time
 
 import numpy as np
-from PIL import Image
+
+from .rgb_png import encode
 
 
 class BaselinePolicy:
@@ -247,9 +247,7 @@ class ProcessPolicy:
     def act(self, observation, *, instruction):
         images = {}
         for key, image in observation.images.items():
-            buffer = io.BytesIO()
-            Image.fromarray(image).save(buffer, format="PNG")
-            images[key] = dict(encoding="png", data=base64.b64encode(buffer.getvalue()).decode())
+            images[key] = dict(encoding="png", data=base64.b64encode(encode(image)).decode())
         response = self._exchange(
             dict(
                 type="observation",

@@ -1,7 +1,6 @@
 """Native PickPlace rigid-body/contact observations and controlled physical conditions."""
 
 import numpy as np
-from robogogogo_sdk.physics import PROFILE, SCHEMA, settings
 
 FIELDS = (
     *[(f"linear_velocity.{axis}", "m/s") for axis in "xyz"],
@@ -26,7 +25,11 @@ class PickPlacePhysics:
                 "The physical contact profile requires native PickPlace objects and targets"
             )
         self.env = env
-        self.settings = settings(configuration)
+        from robogogogo_sdk import physics
+
+        self.settings = physics.settings(configuration)
+        self.schema = physics.SCHEMA
+        self.profile = physics.PROFILE
         self.model, self.data = env.sim.model._model, env.sim.data._data
         self.objects = list(env.objects)
         self.ids = [env.obj_body_id[obj.name] for obj in self.objects]
@@ -70,8 +73,8 @@ class PickPlacePhysics:
 
     def descriptor(self):
         return {
-            "schema": SCHEMA,
-            "profile": PROFILE,
+            "schema": self.schema,
+            "profile": self.profile,
             "frame": "world",
             "settings": self.settings,
             "features": [
@@ -216,8 +219,8 @@ class PickPlacePhysics:
             )
         )
         packet = {
-            "schema": SCHEMA,
-            "profile": PROFILE,
+            "schema": self.schema,
+            "profile": self.profile,
             "frame": "world",
             "parameters": self.parameters,
             "bodies": bodies,

@@ -11,7 +11,16 @@ def main():
     if not (3, 12) <= sys.version_info[:2] < (3, 14):
         sys.exit("Use Python 3.12 or 3.13 for the managed simulator environments.")
     root = Path(__file__).resolve().parents[1]
-    environment = root / ".venv-launcher"
+    standalone = len(sys.argv) > 1 and sys.argv[1] in {
+        "physics",
+        "run",
+        "inspect",
+        "report",
+        "workflow",
+        "backends",
+        "integrations",
+    }
+    environment = root / ("runs/launcher/physics" if standalone else ".venv-launcher")
     python = environment / "bin/python"
     cache = root / "runs/launcher"
     cache.mkdir(parents=True, exist_ok=True)
@@ -21,7 +30,9 @@ def main():
     digest = hashlib.sha256((root / "pyproject.toml").read_bytes())
     digest.update(Path(__file__).read_bytes())
     sdk_root = root / "packages/robogogogo-sdk"
-    for file in [sdk_root / "pyproject.toml", *sorted((sdk_root / "src").rglob("*"))]:
+    for file in (
+        [] if standalone else [sdk_root / "pyproject.toml", *sorted((sdk_root / "src").rglob("*"))]
+    ):
         if file.is_file() and file.suffix in {".toml", ".py", ".json"}:
             digest.update(file.read_bytes())
     signature = digest.hexdigest()
@@ -31,18 +42,26 @@ def main():
         subprocess.run([sys.executable, "-m", "venv", str(environment)], check=True, env=env)
     if not marker.is_file() or marker.read_text() != signature:
         print(
-            "Installing the workbench. First setup may take several minutes; simulators install when you use them.",
+            "Installing RoboGoGoGo with RoboPhysics."
+            if standalone
+            else "Installing the workbench and browser dependencies.",
             flush=True,
         )
         log_path = cache / "install.log"
         with log_path.open("w") as log:
             result = subprocess.run(
-                [str(python), "-m", "pip", "install", "uv>=0.13,<0.14"],
+                [
+                    str(python),
+                    "-m",
+                    "pip",
+                    "install",
+                    *(["--editable", str(root)] if standalone else ["uv>=0.13,<0.14"]),
+                ],
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 env=env,
             )
-            if not result.returncode:
+            if not result.returncode and not standalone:
                 override = cache / "local-sdk-override.txt"
                 override.write_text(
                     "robogogogo-sdk @ " + (root / "packages/robogogogo-sdk").as_uri() + "\n"
@@ -55,7 +74,7 @@ def main():
                         "--python",
                         str(python),
                         "--editable",
-                        str(root),
+                        str(root) + "[app]",
                         "--reinstall-package",
                         "robogogogo-sdk",
                         "--overrides",
@@ -69,7 +88,7 @@ def main():
             print(log_path.read_text()[-6000:], file=sys.stderr)
             sys.exit(f"Installation failed. Full log: {log_path}")
         marker.write_text(signature)
-    if sys.argv[1:2] == ["integrations"]:
+    if standalone:
         os.execve(str(python), [str(python), "-m", "robogogogo", *sys.argv[1:]], env)
     if sys.argv[1:2] == ["package"]:
         os.execve(

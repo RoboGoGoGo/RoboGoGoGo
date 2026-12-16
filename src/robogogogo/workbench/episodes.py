@@ -7,9 +7,9 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from .contracts import EnvironmentSpec, Observation
+from .rgb_png import decode, encode
 
 SCHEMA = "robogogogo-workbench-episode-v1"
 TRANSITIONS = ("action", "reward", "terminated", "truncated", "success", "success_known")
@@ -47,7 +47,7 @@ class EpisodeWriter:
             camera_index = list(self.spec.camera_shapes).index(camera)
             folder = self.root / "rgb" / str(camera_index)
             folder.mkdir(parents=True, exist_ok=True)
-            Image.fromarray(image).save(folder / f"{index:06d}.png")
+            (folder / f"{index:06d}.png").write_bytes(encode(image))
         self.frames.append((observation.state.copy(), float(observation.timestamp)))
 
     def append(self, action, result):
@@ -154,10 +154,7 @@ class Episode:
                     member = archive.getinfo(name)
                     if member.file_size > 16_000_000:
                         raise ValueError("Episode image is too large")
-                    with Image.open(io.BytesIO(archive.read(member))) as image:
-                        if image.mode != "RGB" or image.size != (shape[1], shape[0]):
-                            raise ValueError("Image dimensions do not match the episode camera")
-                        image.verify()
+                    decode(archive.read(member), shape, verify_only=True)
                     expected_names.add(name)
             if set(names) != expected_names:
                 raise ValueError("Episode archive has unexpected members")
@@ -190,7 +187,9 @@ class Episode:
             raise ValueError("Frame index is outside this episode")
         with zipfile.ZipFile(self.path) as archive:
             return {
-                camera: np.array(Image.open(io.BytesIO(archive.read(f"rgb/{i}/{frame:06d}.png"))))
+                camera: decode(
+                    archive.read(f"rgb/{i}/{frame:06d}.png"), self.spec.camera_shapes[camera]
+                )
                 for i, camera in enumerate(self.spec.camera_shapes)
             }
 

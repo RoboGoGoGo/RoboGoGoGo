@@ -78,7 +78,7 @@ def open_browser_url(url):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Other commands: robogogogo integrations --help; robogogogo package --help.",
+        epilog="Use robogogogo physics, run, inspect, report, workflow or integrations with --help.",
     )
     parser.add_argument(
         "command",
@@ -139,6 +139,13 @@ def main(argv=None):
 
         print(json.dumps(runtime_inventory(workspace, checkout), indent=2))
         return 0
+    from importlib.util import find_spec
+
+    if not all(find_spec(module) for module in ("uvicorn", "fastapi", "robogogogo_sdk", "PIL")):
+        parser.error(
+            "For local simulation use robogogogo physics --help or robogogogo run --help. "
+            "For the browser install the app extra with python -m pip install '.[app]' from the checkout."
+        )
     try:
         url = f"http://127.0.0.1:{args.port}/"
         # Reuse a matching app before extracting assets or acquiring its lease.
