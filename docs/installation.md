@@ -28,12 +28,13 @@ licenses.
 
 ## Python package installation
 
-To install the current development source into a virtual environment:
+For the browser application, install the app extra in a virtual environment.
+The base package supports headless simulation and replay.
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install 'robogogogo @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@main'
+pip install 'robogogogo[app] @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@main'
 robogogogo
 ```
 

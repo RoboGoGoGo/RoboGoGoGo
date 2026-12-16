@@ -1,16 +1,118 @@
 # RoboGoGoGo Package SDK
 
-Python distribution: `robogogogo-sdk`; import package: `robogogogo_sdk`.
+Build, verify and share robot experiments from Python. A workflow can
+depend on a pipeline, which in turn depends on an environment and a policy.
+The SDK checks the exact versions and files you received before you load
+them into a workbench.
 
-Versioned data contracts and verification for portable robotics packages.
-This distribution has no dependency on the application, simulators or model
-frameworks. Install it independently with `pip install .` from this directory.
+The distribution is `robogogogo-sdk`. Import it as `robogogogo_sdk`.
+It runs independently of the browser application, simulators and model
+frameworks. Python 3.11+ and `jsonschema` are sufficient for the SDK.
 
-`verify_package(path)` verifies a complete package. `manifest_schema()` returns
-the JSON Schema for editors and external tooling. Content packages contain data;
-executable runtime adapters are independently installed Python distributions.
+## Install
 
-Version 0.2 adds independent model-release authoring:
+Install the SDK alone from the public repository with Git and pip.
+
+```sh
+python -m pip install "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git#subdirectory=packages/robogogogo-sdk"
+```
+
+To follow the examples, use a checkout instead. Run the snippets below
+from the **RoboGoGoGo repository root**.
+
+```sh
+git clone https://github.com/RoboGoGoGo/RoboGoGoGo.git
+cd RoboGoGoGo
+python -m pip install -e packages/robogogogo-sdk
+```
+
+## Verify a package
+
+The repository includes a complete [Pendulum example](../../examples/packages).
+This check reads the workflow manifest, validates its entry and checks
+the declared inventory. It runs without starting a simulation.
+
+```python
+from pathlib import Path
+from robogogogo_sdk import PackageReference, verify_package
+
+path = Path("examples/packages/pendulum-workflow")
+manifest = verify_package(path)
+identity = PackageReference.from_directory(path)
+print(manifest["kind"], identity.id, identity.version)
+print(identity.sha256)
+```
+
+The first line prints `workflow example/pendulum-workflow 0.1.0`.
+The second is the SHA-256 of the original `package.json` bytes.
+Reformatting the JSON changes that identity even if the parsed data
+stays the same. Record the digest alongside the package ID and version.
+
+## Choose a package kind
+
+| Kind | What it contains | Example |
+| --- | --- | --- |
+| `environment` | Task presets, observations and controls | [Pendulum](../../examples/packages/pendulum-environment) |
+| `policy` | A controller description or model recipe | [Zero actions](../../examples/packages/zero-policy) |
+| `pipeline` | Reusable graph with input and output ports | [Simulation pipeline](../../examples/packages/pendulum-pipeline) |
+| `workflow` | An experiment that connects nodes and outputs | [Pendulum workflow](../../examples/packages/pendulum-workflow) |
+| `settings` | Defaults such as seeds and step budgets | [Short run](../../examples/packages/short-settings) |
+
+Use `manifest_schema()` to configure an editor for `package.json` and
+`entry_schema("workflow")` for the workflow entry. The workbench also
+checks graph connections, runtime adapters and action semantics at
+execution time. A structurally valid policy can still fail its task.
+
+## Export and verify a complete bundle
+
+This workflow pins a pipeline that uses two other packages. Provide all
+four directories. The optional settings profile is outside this dependency
+tree. Choose fresh output paths when you repeat the example.
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+
+from robogogogo_sdk import PackageReference, verify_bundle
+from robogogogo_sdk.bundles import export_bundle
+
+base = Path("examples/packages")
+folders = [base / name for name in (
+    "pendulum-environment", "zero-policy", "pendulum-pipeline", "pendulum-workflow"
+)]
+root = PackageReference.from_directory(folders[-1])
+export_bundle(folders, "pendulum.zip", root=root.sha256)
+
+with ZipFile("pendulum.zip") as bundle:
+    bundle.extractall("pendulum-check")
+verified = verify_bundle("pendulum-check")
+assert verified["root"]["sha256"] == root.sha256
+print(verified["root"]["id"], len(verified["packages"]))  # example/pendulum-workflow 4
+```
+
+This example extracts the archive you just created locally. The bundle
+contains `bundle.json` and one `packages/<manifest-sha>/` directory per
+package. Each inventory retains its own licenses, model weights and entry
+document. Runtime adapters and Python environments are installed separately.
+
+| Problem | What to check |
+| --- | --- |
+| Changed file | Compare the byte count and SHA-256 against the manifest. |
+| Missing dependency | Include the exact ID, version and manifest digest declared by the parent. |
+| Unexpected extra package | Provide only the root and its transitive dependencies. |
+| Changed model or configuration | Seal a new version and update the manifests that depend on it. |
+| Valid bundle, failed execution | Check the installed adapter, native simulator and model input contract. |
+
+Choose `export_package` if the recipient already has the dependencies.
+Choose `export_bundle` to carry all of them together. For a destination
+running the application, use **Packages → Verify and install package**
+to import the bundle.
+
+## Author a package from a model release
+
+The following sections cover release bindings, portable references and
+the contracts introduced across SDK versions. Examples using `models/lift`
+assume an existing RoboPolicy inference release.
 
 ```python
 from robogogogo_sdk.builders import from_release
@@ -35,7 +137,9 @@ Packages require RoboGoGoGo 0.20.0+; paths resolve when installed on the executi
 machine. No simulator, application, `torch` or `robopolicy` import is needed to author
 or verify them. Creating a package does not add benchmark evidence.
 
-See the platform's `docs/package-standard.md` for the local migration plan.
+See the [package standard](../../docs/package-standard.md) for migration details.
+
+## Schemas and single-package archives
 
 Version 0.3 adds `entry_schema(kind)` for all five package kinds and validates
 entries during `verify_package()`. These are structural schemas; the application
@@ -54,6 +158,8 @@ ZIP export inventories only verified declared files, preserves the manifest and
 never overwrites its output. Dependencies remain separate packages. See
 [the format and storage guide](../../docs/data-formats.md) and
 [all five examples](../../examples/packages/README.md).
+
+## Bundle format and limits
 
 Version 0.4 adds self-contained dependency bundles. A bundle's `bundle.json`
 (`robogogogo-package-bundle-v1`) pins one root and every transitive dependency by
@@ -82,6 +188,8 @@ graph checks and atomic publication of the complete set. `export_package` retain
 its original single-package behavior. Runtime adapters and Python environments
 are installed separately by the consuming application.
 
+## Portable references
+
 Version 0.5 exposes `BlobReference`, `PackageReference` and
 `reference_schema("blob" | "package")`. Their schemas derive from the existing
 package-v1 inventory and dependency fields; no new wire shape or storage provider
@@ -106,6 +214,8 @@ compatibility gates to `data_formats()`. The [shared data standard](../../docs/d
 defines their meaning. Wire formats and existing content hashes remain unchanged;
 training runs, resume checkpoints and workbench evaluation suites are cataloged
 separately from inference releases and portable packages.
+
+## Model bindings and datasets
 
 Version 0.7 adds an explicit `pi05-libero-v1` inference-release binding. It
 checks environment/tokenizer identities, saved model semantics and the separate
@@ -150,3 +260,5 @@ checks. These domain models fit inside existing environment content. They do not
 add package kinds or change existing episode, dataset or inference-release bytes.
 The module imports no application, simulator, NumPy or model framework. Native
 execution compatibility is established separately by installed provider bindings.
+
+The SDK is licensed under [Apache-2.0](LICENSE).
