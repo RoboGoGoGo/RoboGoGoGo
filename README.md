@@ -52,6 +52,23 @@ In the seed 0 run, the robot missed the goal. Replay reported
 and the remaining frames follow the 25 actions. A replay can reproduce
 a failed attempt exactly.
 
+### Inspect a manipulation episode in 3D
+
+Choose `door`, `drawer` or `gripper` as the example name. To record and inspect a door
+trial, run the following commands and open `door.html` in a WebGL 2 browser.
+
+```sh
+robogogogo physics example door door.json
+robogogogo run --config door.json --seed 7 --output runs/door
+robogogogo physics replay runs/door/task-000-seed-7.zip --html door.html
+```
+
+The default random controller missed the goal at seed 7. Replay verified
+all 51 frames. It checks state, timestamps, RGB frames and outcomes before
+writing a new HTML file. Drag to orbit and click a sensor to plot it.
+For a scripted comparison, run `python -m robophysics.viewer door` and
+change the robot torque. The viewer comes with the base installation.
+
 ### Try a powered machine
 
 The second scene couples a robot arm to a tap, motor, pump and spring

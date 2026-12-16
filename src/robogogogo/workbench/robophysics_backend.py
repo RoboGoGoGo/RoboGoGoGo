@@ -55,7 +55,7 @@ class PhysicsEnvironment:
         )
 
 
-def replay(path):
+def replay(path, *, html=None):
     """Re-simulate only RoboPhysics data. Recorded metadata never selects executable code."""
     from .episodes import Episode
 
@@ -94,25 +94,31 @@ def replay(path):
             for name, image in episode.images(i).items():
                 if not np.array_equal(obs.images[name], image):
                     raise ValueError(f"Replay mismatch in {name} at frame {i}")
+        if html is not None:
+            from robophysics.viewer import export
+
+            export(html, env.config.to_dict(), data["action"], seed=episode.manifest["seed"])
         return {"verified": True, "frames": episode.steps + 1, "scene_sha256": env.batch.scene_id}
     finally:
         env.close()
 
 
 def main(argv=None):
+    from robophysics.tasks import EXAMPLES, example
+
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     example_parser = commands.add_parser("example")
-    example_parser.add_argument("name", choices=["push", "station"])
+    example_parser.add_argument("name", choices=EXAMPLES)
     example_parser.add_argument("path", type=Path)
     example_parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    commands.add_parser("replay").add_argument("path", type=Path)
+    replay_parser = commands.add_parser("replay")
+    replay_parser.add_argument("path", type=Path)
+    replay_parser.add_argument("--html", type=Path, help="Export verified motion to a new 3D replay")
     args = parser.parse_args(argv)
     if args.command == "replay":
-        print(json.dumps(replay(args.path)))
+        print(json.dumps(replay(args.path, html=args.html)))
     else:
-        from robophysics.tasks import example
-
         config = example(args.name)
         config["kwargs"]["device"] = args.device
         with args.path.open("x", encoding="utf-8") as stream:

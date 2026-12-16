@@ -39,9 +39,9 @@ python -m pip check
 
 ## Share a scene
 
-Export `push` or `station` with the example command and pass the JSON unchanged
+Export `door`, `drawer`, `gripper`, `push` or `station` and pass the JSON unchanged
 to RoboScenario. The task declares the camera list, image size, control rate,
-horizon and instruction. The [RoboPhysics scene](https://github.com/RoboGoGoGo/RoboPhysics/blob/f1aaf3dd4203e03840d701dd178e1fe19469f3c6/docs/tasks.md)
+horizon and instruction. The [RoboPhysics scene](https://github.com/RoboGoGoGo/RoboPhysics/blob/9819a9eb9e9be878c2f99042e6eaf8ae0605a5cd/docs/tasks.md)
 in `kwargs.scene` defines the physical robot, objects, sensors, bounds and
 optional target. The only other backend option is `kwargs.device`. Set
 `cameras` to an empty list to run without rendering.

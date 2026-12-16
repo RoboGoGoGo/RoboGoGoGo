@@ -53,7 +53,9 @@ def test_reset_action_timing_terminal_and_replay(tmp_path):
             env.step([0])
         path = tmp_path / "test.zip"
         writer.save(path, end_reason="limit")
-        assert replay(path)["frames"] == 7
+        html = tmp_path / "episode.html"
+        assert replay(path, html=html)["frames"] == 7
+        assert "webgl2" in html.read_text(encoding="utf-8")
         np.testing.assert_array_equal(env.reset(7).state, first.state)
     finally:
         writer.close()
@@ -71,7 +73,8 @@ def test_replay_checks_measurements(tmp_path):
         path = tmp_path / "wrong.zip"
         writer.save(path, end_reason="test")
         with pytest.raises(ValueError, match="state or time"):
-            replay(path)
+            replay(path, html=tmp_path / "invalid.html")
+        assert not (tmp_path / "invalid.html").exists()
     finally:
         writer.close()
         env.close()
