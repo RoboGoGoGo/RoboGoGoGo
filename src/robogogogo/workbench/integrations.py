@@ -1,6 +1,6 @@
 """Discover installed adapters and reviewed policy recipes without loading their code."""
 
-from .backends import providers
+from .backends import APPLICATION_BACKENDS, providers
 
 LEVELS = {
     "listed": "A resource is identified; no executable adapter is claimed.",
@@ -25,7 +25,9 @@ def integration_catalog():
                 "adapter": provider["adapter"],
                 "distribution": provider.get("distribution"),
                 "requirements": provider.get("requirements", []),
-                "runtime": identity if provider["kind"] == "builtin" else "application",
+                "runtime": identity
+                if provider["kind"] == "builtin" and identity not in APPLICATION_BACKENDS
+                else "application",
                 "installed_in_application": provider["installed"],
                 "scope": "Reset, step, observation/action contracts and episode recording. "
                 "Task success and policy compatibility need their own evidence.",

@@ -62,6 +62,7 @@ simulated robot; physical robot deployment is outside its current scope.
 ## Documentation
 
 - [Install and launch](docs/installation.md)
+- [RoboPhysics scenes, CPU and CUDA execution, and exact replay](docs/robophysics.md)
 - [Use the robot application](docs/robot-application.md)
 - [Navigation and saved runs](docs/app-navigation.md)
 - [Model releases](docs/model-releases.md)

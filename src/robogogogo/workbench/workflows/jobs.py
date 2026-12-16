@@ -359,9 +359,9 @@ class JobManager:
 
     def python(self, backend):
         if backend not in RUNTIMES:
-            from ..backends import environment_plugins
+            from ..backends import APPLICATION_BACKENDS, environment_plugins
 
-            if backend not in environment_plugins():
+            if backend not in APPLICATION_BACKENDS and backend not in environment_plugins():
                 raise ValueError(f"Install the environment adapter for backend: {backend}")
             return sys.executable
         return runtime_python(self.root.parent, self.checkout, backend)[0]
@@ -400,9 +400,13 @@ class JobManager:
 
     def _ensure_runtime(self, identity, node, backend):
         if backend not in RUNTIMES:
-            from ..backends import providers
+            from ..backends import APPLICATION_BACKENDS, providers
 
             provider = providers().get(backend)
+            if backend in APPLICATION_BACKENDS:
+                if not provider["installed"]:
+                    raise ValueError(f"Install the physics extra for backend: {backend}")
+                return
             if provider is None or provider["kind"] != "plugin":
                 raise ValueError(f"Install the environment adapter for backend: {backend}")
             path = self.root / identity / node / "environment-plugin.json"

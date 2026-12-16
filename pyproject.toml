@@ -13,6 +13,8 @@ requires-python = ">=3.11"
 dependencies = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@fdb4df18319c23e00d39438b8c8164bdf9292d25#subdirectory=packages/robogogogo-sdk"]
 
 [project.optional-dependencies]
+physics = ["robophysics @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@07cb881a91f06a5851cbb344da181923d38ac592"]
+physics-cuda = ["robophysics[cuda] @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@07cb881a91f06a5851cbb344da181923d38ac592"]
 car-learning = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "mujoco==3.3.7", "numpy==1.26.4", "safetensors>=0.5,<1"]
 model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]
 online-rl = ["torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
@@ -55,7 +57,7 @@ Repository = "https://github.com/RoboGoGoGo/RoboGoGoGo"
 Issues = "https://github.com/RoboGoGoGo/RoboGoGoGo/issues"
 
 [tool.setuptools.package-data]
-robogogogo = ["design/*.css", "design/*.json", "design/fonts/*", "_vendor/tdmpc2/LICENSE", "_vendor/tdmpc2/UPSTREAM.json", "assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/*.xml", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
+robogogogo = ["design/*.css", "design/*.json", "design/fonts/*", "_vendor/tdmpc2/LICENSE", "_vendor/tdmpc2/UPSTREAM.json", "assets/*.urdf", "web/*", "web/assets/*", "builtin_packages/*.json", "builtin_packages/*/*.json", "builtin_packages/*/LICENSE", "workbench/report.html", "workbench/*.xml", "workbench/workflows/*.json", "workbench/workflows/*.zip", "workbench/workflows/previews/*.jpg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
