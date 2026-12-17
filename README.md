@@ -373,3 +373,10 @@ retain their respective licenses.
 ## Documentation
 
 [Installation](docs/installation.md) · [RoboPhysics and offline installs](docs/robophysics.md) · [Robot controls](docs/robot-application.md) · [Navigation](docs/app-navigation.md) · [Model releases](docs/model-releases.md) · [Data formats](docs/data-formats.md) · [Evaluation suites](docs/evaluation-suites.md) · [Support](docs/support-policy.md)
+
+## Licensing of original work
+
+Original software is available under [Apache-2.0](LICENSE); original
+documentation and media are available under [CC BY 4.0](LICENSE-CONTENT).
+See [LICENSING.md](LICENSING.md) for scope, existing licenses and third-party
+exceptions.
