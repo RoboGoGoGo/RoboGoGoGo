@@ -10,12 +10,12 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "src/robogogogo/_vendor/tdmpc2/LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["robophysics @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@9819a9eb9e9be878c2f99042e6eaf8ae0605a5cd"]
+dependencies = ["robophysics @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@c10d4e3b5346e1987b6cb0596111ee5219a8a290"]
 
 [project.optional-dependencies]
 physics = []
 app = ["jax>=0.4.35", "numpy>=1.26", "pillow>=10", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "uv>=0.13,<0.14", "robogogogo-sdk @ git+https://github.com/RoboGoGoGo/RoboGoGoGo.git@fdb4df18319c23e00d39438b8c8164bdf9292d25#subdirectory=packages/robogogogo-sdk"]
-physics-cuda = ["robophysics[cuda] @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@9819a9eb9e9be878c2f99042e6eaf8ae0605a5cd"]
+physics-cuda = ["robophysics[cuda] @ git+https://github.com/RoboGoGoGo/RoboPhysics.git@c10d4e3b5346e1987b6cb0596111ee5219a8a290"]
 car-learning = ["robogogogo[app]", "torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "mujoco==3.3.7", "numpy==1.26.4", "safetensors>=0.5,<1"]
 model-based = ["robogogogo[online-rl]", "tensordict==0.8.3"]
 online-rl = ["robogogogo[app]", "torch==2.13.0", "stable-baselines3==2.9.2", "gymnasium==1.4.0", "robosuite==1.5.2", "mujoco==3.3.7", "gymnasium-robotics==1.4.2", "numpy==1.26.4", "safetensors>=0.5,<1"]
